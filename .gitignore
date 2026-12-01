@@ -6,6 +6,7 @@
 
 # Generated section PDFs (regenerated on each build)
 /static/pdf/*.pdf
+/static/quiz/
 
 # Generated files
 .docusaurus

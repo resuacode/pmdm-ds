@@ -1,0 +1,274 @@
+// Banco de preguntas: Gestión de estado en Jetpack Compose (docs/Android/2-jetpack-compose/22-state-management.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::st-recomposicion::[markdown]En Jetpack Compose, ¿qué es la **recomposición**?{
+=Volver a ejecutar los composables que leen un estado cuando este cambia, para actualizar la pantalla
+~Compilar de nuevo la aplicación cuando cambia el código
+~Recrear la `Activity` al girar la pantalla
+~Guardar el estado en el `Bundle` de la actividad
+####Compose describe la UI en función del estado\: cuando cambia, vuelve a dibujar solo las partes afectadas.
+}
+
+::st-mutablestateof::[markdown]¿Qué función se usa para crear un valor que Compose pueda observar y que provoque recomposiciones al cambiar?{
+=`mutableStateOf()`
+~`stateOf()`
+~`observable()`
+~`remember()`
+####Devuelve un `MutableState<T>` con una propiedad `value`.
+}
+
+::st-sin-remember::[markdown]¿Qué problema tiene este composable?
+```kotlin
+@Composable
+fun Contador() \{
+    val contador \= mutableStateOf(0)
+    Button(onClick \= \{ contador.value++ \}) \{
+        Text("Contador\: $\{contador.value\}")
+    \}
+\}
+```{
+=En cada recomposición se crea un estado nuevo con valor 0, así que el contador nunca pasa de 0
+~No compila porque `value` es de solo lectura
+~Funciona correctamente
+~El botón no responde a los clics
+####Falta envolver `mutableStateOf` en `remember` para conservar el estado entre recomposiciones.
+}
+
+::st-remember::[markdown]¿Qué hace `remember`?{
+=Conserva un objeto entre recomposiciones, pero lo pierde si la actividad se destruye y se vuelve a crear
+~Conserva el objeto aunque se gire la pantalla o se cambie de tema
+~Guarda el valor en una base de datos
+~Obliga a recomponer la función en cada frame
+}
+
+::st-remembersaveable::[markdown]Un contador declarado con `remember` vuelve a 0 al girar el móvil. ¿Cómo se evita?{
+=Usando `rememberSaveable`
+~Usando `derivedStateOf`
+~Quitando `remember` y declarando el estado como variable normal
+~Usando `mutableStateListOf`
+####`rememberSaveable` guarda el estado en el `Bundle` y lo restaura tras la recreación de la actividad.
+}
+
+::st-rs-nombre::[markdown]Escribe el nombre de la función de Compose que conserva el estado también cuando la actividad se destruye y se recrea (por ejemplo, al girar la pantalla).{
+=rememberSaveable
+}
+
+::st-by-imports::[markdown]¿Para qué sirven los `import androidx.compose.runtime.getValue` y `setValue` en este código?
+```kotlin
+var contador by remember \{ mutableStateOf(0) \}
+Button(onClick \= \{ contador++ \}) \{
+    Text("Contador\: $contador")
+\}
+```{
+=Son necesarios para que funcione la delegación con `by`, que evita escribir `.value`
+~Para poder usar `remember`
+~Para guardar el estado en el `Bundle`
+~No sirven para nada, es código antiguo
+####Android Studio los añade automáticamente con `Alt + Enter`.
+}
+
+::st-primitivos::[markdown]¿Cuáles de estas funciones existen en Compose como versiones optimizadas de `mutableStateOf` para tipos primitivos?{
+~%25%`mutableIntStateOf`
+~%25%`mutableFloatStateOf`
+~%25%`mutableLongStateOf`
+~%25%`mutableDoubleStateOf`
+~%-100%`mutableStringStateOf`
+~%-100%`mutableBooleanStateOf`
+####Evitan convertir el número en un objeto. Android Studio sugiere usarlas al escribir `mutableStateOf(0)`.
+}
+
+::st-derivedstateof::[markdown]¿Cuándo es útil `derivedStateOf`?{
+=Cuando el estado de origen cambia muy a menudo pero el resultado calculado cambia pocas veces
+~Siempre que se quiera calcular el doble de un contador
+~Para guardar el estado tras girar la pantalla
+~Para convertir un `Flow` en estado de Compose
+####Para cálculos sencillos basta con calcular el valor directamente en el composable (`val doble \= contador * 2`).
+}
+
+::st-derived-codigo::[markdown]En este código, ¿cuándo se recompone el composable por culpa de `mostrarBotonSubir`?
+```kotlin
+val mostrarBotonSubir by remember \{
+    derivedStateOf \{ listState.firstVisibleItemIndex > 0 \}
+\}
+if (mostrarBotonSubir) \{
+    Button(onClick \= \{ /* Volver arriba */ \}) \{ Text("Subir") \}
+\}
+```{
+=Solo cuando `mostrarBotonSubir` cambia de `true` a `false` o al revés
+~Cada vez que el usuario desplaza la lista un elemento
+~Nunca, porque `derivedStateOf` impide recomponer
+~Solo la primera vez que se dibuja
+}
+
+::st-lista-mutable::[markdown]¿Qué ocurre al ejecutar la última línea de este código?
+```kotlin
+val tareas \= remember \{ mutableStateOf(mutableListOf<String>()) \}
+tareas.value.add("Nueva tarea")
+```{
+=La lista cambia, pero Compose no se entera y no recompone, porque sigue siendo el mismo objeto
+~Provoca una recomposición
+~Lanza una excepción en tiempo de ejecución
+~No compila
+####Hay que usar `mutableStateListOf` o sustituir la lista por una nueva.
+}
+
+::st-listas::[markdown]¿Cuáles de estas formas de guardar una lista como estado hacen que Compose detecte cuando se añade un elemento?{
+~%50%`val tareas \= remember \{ mutableStateListOf<String>() \}` y usar `tareas.add(x)`
+~%50%`var tareas by remember \{ mutableStateOf(listOf<String>()) \}` y hacer `tareas \= tareas + x`
+~%-100%`val tareas \= remember \{ mutableStateOf(mutableListOf<String>()) \}` y usar `tareas.value.add(x)`
+####La segunda opción (lista inmutable que se sustituye) es la que se usa con los ViewModel.
+}
+
+::st-hoisting::[markdown]¿En qué consiste la **elevación del estado** (*state hoisting*)?{
+=En sacar el estado del composable y sustituirlo por un parámetro con el valor y una lambda para notificar los cambios
+~En guardar el estado en una variable global
+~En usar `rememberSaveable` en lugar de `remember`
+~En convertir el composable en una clase
+####Los parámetros típicos son `valor\: T` y `onValorChange\: (T) -> Unit`.
+}
+
+::st-hoisting-ventajas::[markdown]¿Qué ventajas aporta que un composable sea *stateless* (sin estado propio)?{
+~%50%Es más fácil de reutilizar
+~%50%Es más fácil de probar
+~%-100%Evita que Compose lo recomponga
+~%-100%Permite no usar nunca `remember` en la aplicación
+####Quien lo usa puede leer y controlar el estado desde fuera.
+}
+
+::st-udf::[markdown]En el flujo unidireccional de datos (UDF) de Compose, ¿cómo viajan el estado y los eventos?{
+=El estado baja del padre a los hijos como parámetros y los eventos suben de los hijos al padre mediante lambdas
+~El estado sube de los hijos al padre y los eventos bajan
+~Estado y eventos viajan siempre mediante `MutableState`
+~Cada composable gestiona su propio estado y no se comunican
+}
+
+::st-udf-ingles::[markdown]UDF son las siglas de un patrón. Escríbelo en inglés (tres palabras)\: "Unidirectional ..."{
+=Unidirectional Data Flow
+####En español\: flujo unidireccional de datos.
+}
+
+::st-stateless::[markdown]Dado este código, ¿cómo se clasifican `ContadorTexto` y `ContadorBoton`?
+```kotlin
+@Composable
+fun PantallaContador() \{
+    var contador by rememberSaveable \{ mutableIntStateOf(0) \}
+    Column \{
+        ContadorTexto(contador \= contador)
+        ContadorBoton(onIncrementar \= \{ contador++ \})
+    \}
+\}
+```{
+=Como *stateless*\: no tienen estado propio, reciben datos y avisan de eventos con lambdas
+~Como *stateful*\: cada uno guarda su estado
+~Como ViewModels
+~Como `StateFlow`
+####El estado vive en `PantallaContador`, que lo comparte con sus hijos.
+}
+
+::st-mutablestate-hijo::[markdown]Es una buena práctica pasar un `MutableState<Int>` a un composable hijo para que lo modifique directamente.{F
+####Es preferible pasar el valor y una lambda\: así se controla quién y cómo modifica el estado.}
+
+::st-flow::[markdown]¿Qué es un `Flow` en Kotlin?{
+=Una secuencia de valores que se emiten de forma asíncrona a lo largo del tiempo
+~Una lista inmutable de valores ya calculados
+~Un tipo de `Job` que devuelve un único resultado
+~Un composable que muestra listas
+####Por ejemplo, Room puede devolver un `Flow<List<Usuario>>` que emite una nueva lista cada vez que cambia la tabla.
+}
+
+::st-flow-collect::[markdown]Hemos definido un `Flow` con `flow \{ ... emit(i) ... \}`. ¿Cuándo empieza a emitir valores?{
+=Cuando alguien lo recoge con `collect()`
+~En cuanto se declara la variable
+~Cada vez que se recompone la pantalla
+~Cuando se llama a `emit()` desde fuera del flow
+}
+
+::st-collect-suspend::[markdown]`collect()` es una función `suspend`, por lo que debe llamarse desde una corrutina o desde otra función `suspend`.{T}
+
+::st-flow-filter::[markdown]¿Qué emite este flow?
+```kotlin
+val numeros\: Flow<Int> \= flow \{
+    for (i in 1..5) \{
+        delay(1000)
+        emit(i)
+    \}
+\}
+val pares \= numeros.filter \{ numero -> numero % 2 \=\= 0 \}
+```{
+=Solo los números pares\: 2 y 4
+~Todos los números del 1 al 5
+~Solo los números impares\: 1, 3 y 5
+~Los cuadrados de los números\: 1, 4, 9, 16 y 25
+####Los flows se pueden transformar con operadores como `map` o `filter`, igual que las colecciones.
+}
+
+::st-stateflow::[markdown]¿Qué caracteriza a un `StateFlow` frente a un `Flow` normal?{
+=Siempre tiene un valor actual y emite cada nuevo valor a quien lo observe
+~No necesita corrutinas para recogerse
+~Solo puede emitir un valor
+~Solo existe dentro de composables
+####Es la forma recomendada de exponer el estado de la interfaz desde un ViewModel.
+}
+
+::st-uistate-privado::[markdown]¿Por qué el ViewModel expone `uiState` y mantiene `_uiState` como privado?
+```kotlin
+class ContadorViewModel \: ViewModel() \{
+    private val _uiState \= MutableStateFlow(ContadorUiState())
+    val uiState\: StateFlow<ContadorUiState> \= _uiState.asStateFlow()
+\}
+```{
+=Para que solo el ViewModel pueda modificar el estado y la interfaz solo pueda leerlo
+~Porque `MutableStateFlow` no se puede usar en composables
+~Para que el estado se guarde tras girar la pantalla
+~Por rendimiento\: `StateFlow` es más rápido que `MutableStateFlow`
+}
+
+::st-update-copy::[markdown]¿Qué hace `it.copy(contador \= it.contador + 1)` en este código?
+```kotlin
+fun incrementar() \{
+    _uiState.update \{ it.copy(contador \= it.contador + 1) \}
+\}
+```{
+=Crea una nueva instancia de la `data class` con el contador incrementado, sin modificar la anterior
+~Modifica directamente el objeto existente
+~Copia el estado a un fichero
+~Crea un nuevo ViewModel
+####Trabajar con datos inmutables hace que el estado sea más predecible. `update` lo cambia de forma segura aunque se llame desde varios hilos.
+}
+
+::st-collectaswl::[markdown]¿Qué función se recomienda en Android para convertir un `StateFlow` del ViewModel en un estado de Compose?{
+=`collectAsStateWithLifecycle()`
+~`remember()`
+~`derivedStateOf()`
+~`mutableStateOf()`
+####Requiere la dependencia `androidx.lifecycle\:lifecycle-runtime-compose`.
+}
+
+::st-collectas-diferencia::[markdown]¿Qué diferencia hay entre `collectAsState()` y `collectAsStateWithLifecycle()`?{
+=`collectAsStateWithLifecycle()` deja de recoger el flow cuando la app pasa a segundo plano
+~`collectAsState()` solo sirve para `StateFlow`
+~`collectAsStateWithLifecycle()` guarda el estado en el `Bundle`
+~Ninguna, son idénticas
+####Así ahorra recursos cuando la app no está visible.
+}
+
+::st-initialvalue::[markdown]Si el flow no es un `StateFlow`, `collectAsStateWithLifecycle` necesita un valor inicial. Escribe el nombre del parámetro.{
+=initialValue
+####Ejemplo\: `flow.collectAsStateWithLifecycle(initialValue \= emptyList())`.
+}
+
+::st-bundle::[markdown]¿Qué limitación tiene `rememberSaveable`?{
+=Solo puede guardar tipos que quepan en un `Bundle` (números, `String`, `Boolean`, clases `@Parcelize`...)
+~Solo funciona con enteros
+~No conserva el estado al girar la pantalla
+~Solo se puede usar dentro de un ViewModel
+####Para estado más complejo o que debe sobrevivir más tiempo, se usa un ViewModel.
+}
+
+::st-saveable-tipos::[markdown]¿Cuáles de estos tipos puede guardar `rememberSaveable` sin trabajo adicional?{
+~%25%`Int`
+~%25%`String`
+~%25%`Boolean`
+~%25%Una clase anotada con `@Parcelize`
+~%-100%Un objeto de una clase normal sin `@Parcelize` ni `Serializable`
+}

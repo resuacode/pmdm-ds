@@ -1,3 +1,5 @@
+import Quiz from '@site/src/components/Quiz';
+
 # Corrutinas en Kotlin
 
 Las corrutinas son una característica de Kotlin que permite escribir código asíncrono de manera más sencilla y legible. Las corrutinas son funciones que pueden suspenderse y reanudarse en un punto determinado, lo que permite realizar operaciones asíncronas sin bloquear el hilo en el que se ejecutan.    
@@ -330,6 +332,10 @@ En el ejemplo anterior, `leerFichero` cambia al dispatcher `IO` para hacer el tr
 :::tip[Funciones seguras para el hilo principal]
 Una buena práctica en Android es que las funciones `suspend` de la capa de datos usen `withContext` internamente, de forma que se puedan llamar desde cualquier hilo (incluido el principal) sin preocuparnos. Librerías como Retrofit o Room ya lo hacen por nosotros en sus funciones `suspend`.
 :::
+
+## Test de autoevaluación
+
+<Quiz bank="61-corrutinas" count={10} />
 
 ## Recursos
 

@@ -1,0 +1,233 @@
+// Banco de preguntas: Ciclo de vida de una aplicación Android (docs/Android/3-ciclo-vida-app.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::cv-activity::[markdown]¿Qué representa una `Activity`?{
+=Una única pantalla con la que el usuario puede interactuar
+~Un proceso en segundo plano sin interfaz
+~Una base de datos local
+~Un archivo de recursos
+}
+
+::cv-estado-resumed::[markdown]¿En qué estado está una actividad que está en primer plano y tiene el foco?{
+=Resumed
+~Started
+~Paused
+~Created
+}
+
+::cv-estado-started::[markdown]¿Qué describe el estado Started?{
+=La actividad es visible para el usuario pero no tiene el foco
+~La actividad está en primer plano con el foco
+~La actividad ya no es visible
+~La actividad ha sido destruida
+}
+
+::cv-estado-paused::[markdown]¿En qué situación está una actividad en estado Paused?{
+=Ha perdido el foco pero sigue visible, por ejemplo con un diálogo del sistema encima
+~Ya no es visible para el usuario
+~Acaba de crearse y aún no se ve
+~Se ha liberado de la memoria
+}
+
+::cv-oncreate::[markdown]¿Cuándo se llama a `onCreate()`?{
+=Cuando la actividad se crea por primera vez
+~Cada vez que la actividad obtiene el foco
+~Cuando la actividad deja de ser visible
+~Solo cuando se gira la pantalla
+####Con Compose es donde se llama a `setContent \{ \}`.
+}
+
+::cv-onresume::[markdown]¿Cuándo se llama a `onResume()`?{
+=Cuando la actividad obtiene el foco y se convierte en activa
+~Cuando la actividad se crea
+~Cuando la actividad deja de ser visible
+~Cuando la actividad se destruye
+}
+
+::cv-onpause::[markdown]¿Cuándo se llama a `onPause()`?{
+=Cuando la actividad pierde el foco pero aún es visible
+~Cuando la actividad se destruye
+~Cuando se crea la actividad
+~Cuando la actividad se hace visible
+}
+
+::cv-onstop::[markdown]¿Cuándo se llama a `onStop()`?{
+=Cuando la actividad ya no es visible para el usuario
+~Cuando la actividad pierde el foco pero sigue visible
+~Cuando se libera de memoria
+~Cuando se crea la actividad
+}
+
+::cv-ondestroy::[markdown]¿Cuándo se llama a `onDestroy()`?{
+=Cuando la actividad se destruye y se libera de la memoria
+~Cuando la actividad pasa a segundo plano
+~Cuando se gira la pantalla, solo si hay `ViewModel`
+~Cuando la actividad obtiene el foco
+}
+
+::cv-orden::[markdown]Se abre una app, y luego el usuario pulsa "Home". ¿Qué secuencia de métodos se llama, desde que se abre hasta que deja de ser visible?{
+=`onCreate`, `onStart`, `onResume`, `onPause`, `onStop`
+~`onCreate`, `onResume`, `onStart`, `onStop`, `onPause`
+~`onStart`, `onCreate`, `onResume`, `onStop`, `onDestroy`
+~`onCreate`, `onStart`, `onPause`, `onResume`, `onStop`
+####Al abrir\: `onCreate`, `onStart`, `onResume`. Al irse a segundo plano\: `onPause` y `onStop`.
+}
+
+::cv-giro::[markdown]¿Qué ocurre con la actividad al girar la pantalla?{
+=Se destruye y se vuelve a crear\: `onPause`, `onStop`, `onDestroy`, `onCreate`, `onStart`, `onResume`
+~Se mantiene viva y solo se llama a `onResume`
+~Se llama solo a `onPause` y `onResume`
+~Se cierra la aplicación
+####Lo mismo sucede al cambiar el idioma o activar el modo oscuro.
+}
+
+::cv-giro-estado::[markdown]Un contador en un `remember` vuelve a 0 al girar la pantalla. ¿Por qué?{
+=Porque la actividad se destruye y se recrea, y se pierde lo guardado en un `remember`
+~Porque `remember` solo funciona en modo horizontal
+~Porque Compose no admite contadores
+~Porque `onResume` reinicia todas las variables
+####Hay que usar `rememberSaveable` o un ViewModel.
+}
+
+::cv-viewmodel::[markdown]¿Dónde conviene guardar el estado de la interfaz para que sobreviva a los cambios de configuración?{
+=En un ViewModel (o, para estado sencillo, en `rememberSaveable`)
+~En una variable normal de la actividad
+~En un `remember` sencillo
+~En el `Toast`
+}
+
+::cv-codigo::[markdown]¿Qué ocurre al ejecutar esta actividad?
+```kotlin
+class MainActivity \: ComponentActivity() \{
+    override fun onCreate(savedInstanceState\: Bundle?) \{
+        super.onCreate(savedInstanceState)
+        setContent \{ MyAppTheme \{ MyApp() \} \}
+        Log.d("MainActivity", "onCreate")
+    \}
+\}
+```{
+=Se monta la interfaz con Compose y se escribe "onCreate" en el Logcat con la etiqueta `MainActivity`
+~Se carga un layout XML con `setContentView`
+~Se muestra un `Toast` con el texto "onCreate"
+~No compila\: falta `onStart`
+####Se puede filtrar en el Logcat con `tag\:MainActivity`.
+}
+
+::cv-setcontent::[markdown]¿Con qué se monta la UI en una actividad que usa Compose?{
+=`setContent \{ \}`
+~`setContentView(R.layout...)`
+~`inflate()`
+~`setCompose \{ \}`
+####`setContentView` con layouts XML es el patrón clásico con Views.
+}
+
+::cv-edge::[markdown]¿Qué hace `enableEdgeToEdge()`?{
+=Hace que la app se dibuje de borde a borde, detrás de las barras del sistema
+~Activa el modo pantalla completa sin barras
+~Gira la pantalla a horizontal
+~Bloquea el cambio de configuración
+####Es el comportamiento obligatorio a partir de Android 15.
+}
+
+::cv-lifecycle-lib::[markdown]En la librería `androidx.lifecycle`, ¿cómo se considera una actividad detenida (stopped)?{
+=`CREATED`
+~`STARTED`
+~`DESTROYED`
+~`RESUMED`
+####Y una actividad en pausa se considera `STARTED`.
+}
+
+::cv-context::[markdown]¿Para qué se utiliza el `Context`?{
+=Para acceder a recursos, iniciar actividades y servicios, crear notificaciones o acceder a la base de datos de la app
+~Para dibujar elementos en pantalla
+~Solo para mostrar toasts
+~Para compilar la app
+}
+
+::cv-leak::[markdown]¿Por qué no se debe guardar la referencia a una `Activity` en un ViewModel o en un singleton?{
+=Porque impide que se libere de memoria cuando se destruye (memory leak)
+~Porque no compila
+~Porque la actividad deja de funcionar
+~Porque se pierde el foco
+####Si hace falta un contexto que dure toda la vida de la app, se usa el contexto de la aplicación.
+}
+
+::cv-snackbar-codigo::[markdown]¿Por qué se llama a `showSnackbar` dentro de `scope.launch`?
+```kotlin
+val snackbarHostState \= remember \{ SnackbarHostState() \}
+val scope \= rememberCoroutineScope()
+Button(onClick \= \{
+    scope.launch \{
+        snackbarHostState.showSnackbar(message \= "Elemento eliminado")
+    \}
+\}) \{ Text("Eliminar") \}
+```{
+=Porque `showSnackbar()` es una función `suspend` y debe llamarse desde una corrutina
+~Porque solo así se ve el texto
+~Porque `Scaffold` lo obliga
+~Porque `launch` crea el `SnackbarHostState`
+####La función espera a que el snackbar desaparezca.
+}
+
+::cv-dialog-codigo::[markdown]¿Cómo se muestra u oculta este diálogo?
+```kotlin
+var mostrarDialogo by remember \{ mutableStateOf(false) \}
+if (mostrarDialogo) \{
+    AlertDialog(
+        onDismissRequest \= \{ mostrarDialogo \= false \},
+        confirmButton \= \{ TextButton(onClick \= \{ mostrarDialogo \= false \}) \{ Text("Aceptar") \} \}
+    )
+\}
+```{
+=En función de un estado booleano\: si es `true` aparece, y al ponerlo a `false` se oculta
+~Con `dialog.show()` y `dialog.hide()`
+~Con `Toast.makeText()`
+~Con `navController.navigate()`
+####`onDismissRequest` se llama al pulsar fuera del diálogo o con "atrás".
+}
+
+::cv-estados::[markdown]¿Cuáles son estados de una actividad según los apuntes?{
+~%25%Created
+~%25%Started
+~%25%Resumed
+~%25%Paused
+~%-100%Running
+~%-100%Suspended
+}
+
+::cv-config::[markdown]¿Cuáles de estos eventos provocan que Android destruya y recree la actividad?{
+~%33.33333%Girar la pantalla
+~%33.33333%Cambiar el idioma
+~%33.33333%Activar el modo oscuro
+~%-100%Mostrar un `Toast`
+~%-100%Pulsar un botón
+}
+
+::cv-persistencia::[markdown]¿Cuáles sobreviven a un cambio de configuración?{
+~%50%El estado de un ViewModel
+~%50%El estado guardado con `rememberSaveable`
+~%-100%El estado de un simple `remember`
+~%-100%Una variable declarada en la actividad
+}
+
+::cv-usos-context::[markdown]¿Para qué se usa habitualmente el contexto?{
+~%33.33333%Acceder a recursos
+~%33.33333%Iniciar actividades y servicios
+~%33.33333%Crear notificaciones y alarmas
+~%-100%Compilar el proyecto
+~%-100%Dibujar los píxeles de la pantalla
+}
+
+::cv-sh-metodo::[markdown]¿Qué método del ciclo de vida se llama cuando la actividad se crea por primera vez? (solo el nombre){
+=onCreate
+=onCreate()
+}
+
+::cv-sh-logcat::[markdown]¿En qué ventana de Android Studio se ven los mensajes de `Log.d`?{
+=Logcat
+}
+
+::cv-tf-pause::[markdown]Cuando una actividad está en `onPause()` siempre ha dejado de ser visible.{F
+####Puede seguir visible (por ejemplo, con un diálogo encima); deja de ser visible en `onStop()`.}
+
+::cv-tf-view::[markdown]En este curso, las apps con Compose montan la interfaz con `setContent` y no con `setContentView`.{T}

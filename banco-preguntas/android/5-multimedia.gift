@@ -1,0 +1,221 @@
+// Banco de preguntas: Multimedia en Android (docs/Android/5-multimedia.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::mm-fuentes::[markdown]¿Cuáles son fuentes de contenido multimedia mencionadas en el documento?{
+~%33.33333%Recursos empaquetados (`res/raw`, `assets`)
+~%33.33333%Archivos locales
+~%33.33333%URLs
+~%-100%Solo registros de Logcat
+~%-100%Preferencias de DataStore
+}
+
+::mm-reproductores::[markdown]En una app multimedia, ¿qué son los reproductores?{
+=APIs que decodifican y reproducen audio o vídeo
+~Los ficheros de audio de `res/raw`
+~Los permisos de la app
+~Los composables de animación
+}
+
+::mm-ciclo::[markdown]¿Por qué hay que liberar el reproductor al salir de la pantalla?{
+=Para no gastar batería ni dejar audio en segundo plano sin control
+~Porque el reproductor no funciona dos veces seguidas
+~Porque lo exige el manifiesto
+~Para poder pedir permiso de red
+}
+
+::mm-permiso-raw::[markdown]¿Hace falta permiso de red para reproducir un recurso de `res/raw`?{
+=No
+~Sí, siempre `INTERNET`
+~Sí, `READ_EXTERNAL_STORAGE`
+~Solo en Android 9 o superior
+}
+
+::mm-permiso-url::[markdown]Para reproducir un vídeo desde una URL `https\://...`, ¿qué hay que añadir?{
+=El permiso `INTERNET`
+~El permiso `CAMERA`
+~Nada, no hace falta
+~Un `BroadcastReceiver`
+}
+
+::mm-mediaplayer::[markdown]¿Para qué se usa `MediaPlayer` en la unidad?{
+=Para reproducir un audio local de forma sencilla
+~Para reproducir vídeo en streaming
+~Para capturar fotos
+~Para animar composables
+}
+
+::mm-codigo-create::[markdown]¿Qué hace esta línea?
+```kotlin
+val player \= remember \{
+    MediaPlayer.create(context, R.raw.sonido)
+\}
+```{
+=Crea un `MediaPlayer` con el audio `res/raw/sonido` y lo conserva entre recomposiciones
+~Reproduce el sonido inmediatamente en bucle
+~Descarga el audio desde internet
+~Libera el reproductor
+}
+
+::mm-codigo-dispose::[markdown]¿Qué función cumple este bloque?
+```kotlin
+DisposableEffect(Unit) \{
+    onDispose \{
+        player.release()
+    \}
+\}
+```{
+=Libera el reproductor cuando el composable sale de la composición
+~Inicia la reproducción al entrar en la composición
+~Pausa el audio cada vez que hay una recomposición
+~Cambia el volumen del reproductor
+####Evita fugas de recursos.
+}
+
+::mm-codigo-stop::[markdown]En el ejemplo de audio, ¿cómo se implementa el botón Stop?
+```kotlin
+Button(onClick \= \{
+    player.pause()
+    player.seekTo(0)
+\}) \{ Text("Stop") \}
+```{
+=Pausando y volviendo al inicio del audio
+~Liberando el reproductor con `release()`
+~Llamando a `player.start()`
+~Destruyendo la actividad
+}
+
+::mm-codigo-pause::[markdown]¿Qué hace este botón?
+```kotlin
+Button(onClick \= \{ if (player.isPlaying) player.pause() \}) \{
+    Text("Pause")
+\}
+```{
+=Pausa el audio solo si se está reproduciendo
+~Reproduce el audio si estaba pausado
+~Reinicia el audio
+~Libera el reproductor
+}
+
+::mm-media3::[markdown]¿Cuál es la vía recomendada hoy para reproducir vídeo?{
+=AndroidX Media3 (sucesor de ExoPlayer)
+~`MediaPlayer` con `VideoView`
+~Volley
+~CameraX
+}
+
+::mm-playerview::[markdown]¿Cómo se muestra un `PlayerView` dentro de Compose?{
+=Mediante `AndroidView`
+~Mediante `LazyColumn`
+~Mediante `LaunchedEffect`
+~Directamente como un composable `PlayerView`
+####`PlayerView` es una vista clásica.
+}
+
+::mm-deps::[markdown]¿Qué dependencias Media3 se añaden en el ejemplo?{
+~%50%`androidx.media3\:media3-exoplayer`
+~%50%`androidx.media3\:media3-ui`
+~%-100%`androidx.media3\:media3-camera`
+~%-100%`com.squareup.retrofit2\:retrofit`
+}
+
+::mm-codigo-prepare::[markdown]En este código, ¿qué hace `prepare()`?
+```kotlin
+val exoPlayer \= remember \{
+    ExoPlayer.Builder(context).build().apply \{
+        setMediaItem(MediaItem.fromUri(uri))
+        prepare()
+    \}
+\}
+```{
+=Prepara el reproductor para poder reproducir el contenido; sin ella puede aparecer pantalla negra
+~Libera los recursos del reproductor
+~Lo reproduce automáticamente en bucle
+~Solicita el permiso de red
+}
+
+::mm-codigo-uri::[markdown]¿Qué URI se construye para el recurso de `res/raw`?
+```kotlin
+val uri \= "android.resource\://$\{context.packageName\}/$\{R.raw.demo\}"
+```{
+=La de un vídeo empaquetado en `res/raw` dentro de la propia app
+~La de un vídeo remoto en internet
+~La de un archivo del almacenamiento externo
+~La de una cámara del dispositivo
+}
+
+::mm-pantalla-negra::[markdown]¿Cuál NO es una causa típica de pantalla negra con Media3?{
+=Haber añadido el permiso `INTERNET` cuando el vídeo es local
+~URI incorrecta
+~No haber llamado a `prepare()`
+~Que el `PlayerView` no tenga tamaño
+}
+
+::mm-unresolved::[markdown]Aparece "Unresolved reference ExoPlayer / PlayerView". ¿Qué causas indica el documento?{
+=Sync incompleto o falta la dependencia `media3-ui`
+~Falta el permiso `CAMERA`
+~Usar `remember` en lugar de `rememberSaveable`
+~Haber llamado a `release()`
+}
+
+::mm-animaciones::[markdown]¿Qué composable permite mostrar u ocultar contenido con animación según un estado booleano?{
+=`AnimatedVisibility`
+~`animateDpAsState`
+~`DisposableEffect`
+~`PlayerView`
+}
+
+::mm-codigo-anim::[markdown]¿Qué hace este código?
+```kotlin
+var visible by remember \{ mutableStateOf(true) \}
+val size by animateDpAsState(if (visible) 100.dp else 40.dp, label \= "size")
+Box(modifier \= Modifier.size(size))
+```{
+=Anima el tamaño de la caja entre 100.dp y 40.dp según el valor de `visible`
+~Oculta la caja cuando `visible` es verdadero
+~Cambia el tamaño sin animación
+~Reproduce una animación de vídeo
+}
+
+::mm-camerax::[markdown]¿Qué es CameraX según el documento?{
+=La API de Jetpack para captura de foto y vídeo, fuera del alcance práctico de la unidad
+~El sucesor de MediaPlayer para audio
+~Una librería de animaciones
+~Un convertidor de Retrofit
+}
+
+::mm-release::[markdown]`DisposableEffect` junto con `release()` evita fugas cuando el composable desaparece.{T}
+
+::mm-raw-permiso::[markdown]Para reproducir un MP4 de `res/raw` es necesario añadir el permiso `INTERNET`.{F
+####Solo se necesita para URLs remotas.}
+
+::mm-animacion-motor::[markdown]Las animaciones ligeras de Compose sustituyen a un motor de animación complejo.{F
+####Sirven para feedback visual y transiciones simples, no sustituyen a un motor complejo.}
+
+::mm-sh-release::[markdown]Escribe el método que se llama en `onDispose` para liberar un `MediaPlayer` o `ExoPlayer` (sin paréntesis).{
+=release
+=release()
+}
+
+::mm-sh-dir::[markdown]¿Cómo se llama la carpeta de recursos donde se coloca un audio como `sonido.mp3` en el ejemplo (formato `res/xxx`)?{
+=res/raw
+=raw
+}
+
+::mm-sh-start::[markdown]¿Qué método de `MediaPlayer` inicia la reproducción? (sin paréntesis){
+=start
+=start()
+}
+
+::mm-useController::[markdown]En el ejemplo de vídeo, ¿qué efecto tiene `useController \= true` en el `PlayerView`?{
+=Muestra los controles de reproducción del reproductor
+~Oculta el vídeo
+~Activa el permiso de red
+~Libera el reproductor al salir
+}
+
+::mm-aspect::[markdown]¿Para qué se usa `Modifier.fillMaxWidth().aspectRatio(16f / 9f)` en el `AndroidView`?{
+=Para dar tamaño al `PlayerView`, evitando que quede sin tamaño y se vea negro
+~Para cambiar la resolución del vídeo
+~Para reproducir en pantalla completa siempre
+~Para cambiar el códec
+}

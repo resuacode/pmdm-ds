@@ -1,3 +1,5 @@
+import Quiz from '@site/src/components/Quiz';
+
 # Capa de UI
 
 En esta sección vamos a ver cómo implementar la capa de UI en una arquitectura MVVM (Model-View-ViewModel) en una aplicación Android con Jetpack Compose.
@@ -228,6 +230,10 @@ Cuando el ViewModel necesita recibir algo en su constructor, como un repositorio
 - Guardar referencias a composables, a una `Activity` o a su `Context`, ya que el ViewModel vive más que ellos y provocaría fugas de memoria.
 - Exponer un `MutableStateFlow` o una `MutableList` públicos que la UI pueda modificar directamente.
 :::
+
+## Test de autoevaluación
+
+<Quiz bank="6-capa-ui" count={10} />
 
 ## Recursos
 

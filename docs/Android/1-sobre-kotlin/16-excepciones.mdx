@@ -1,3 +1,5 @@
+import Quiz from '@site/src/components/Quiz';
+
 # Excepciones en Kotlin
 
 Una excepción es un error que se produce mientras el programa se está ejecutando, por ejemplo, al intentar convertir a número un texto que no lo es, al dividir un número entero entre cero o al acceder a una posición que no existe en una lista. Cuando se produce una excepción y nadie la captura, el programa se detiene. En una app Android, esto significa que **la app se cierra** y el usuario ve el mensaje de que la aplicación se ha detenido.
@@ -348,3 +350,7 @@ val cantidad = textoIntroducido.toIntOrNull() ?: 0
 - [Documentación oficial de Kotlin sobre el tipo `Nothing`](https://kotlinlang.org/docs/exceptions.html#the-nothing-type)
 - [Kotlin Playground](https://play.kotlinlang.org/): Un entorno de programación en línea para probar y aprender Kotlin.
 :::
+
+## Test de autoevaluación
+
+<Quiz bank="16-excepciones" count={10} />

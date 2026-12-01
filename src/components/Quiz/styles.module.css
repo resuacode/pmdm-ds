@@ -1,0 +1,239 @@
+.card {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0;
+  background: var(--ifm-background-surface-color);
+}
+
+.title {
+  margin: 0 0 0.75rem;
+}
+
+.progress {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-bottom: 0.35rem;
+}
+
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ifm-color-emphasis-200);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.bar > div {
+  height: 100%;
+  background: var(--ifm-color-primary);
+  transition: width 0.3s ease;
+}
+
+.richText p {
+  margin-bottom: 0.75rem;
+}
+
+.fieldset {
+  border: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  min-width: 0;
+}
+
+.legend {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ifm-color-emphasis-600);
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.option:hover {
+  border-color: var(--ifm-color-primary);
+}
+
+.option input {
+  margin-top: 0.3rem;
+}
+
+.option > span:nth-of-type(1) {
+  flex: 1;
+}
+
+.optSel {
+  border-color: var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+}
+
+.optOk {
+  border-color: var(--ifm-color-success);
+  background: color-mix(in srgb, var(--ifm-color-success) 16%, transparent);
+}
+
+.optKo {
+  border-color: var(--ifm-color-danger);
+  background: color-mix(in srgb, var(--ifm-color-danger) 14%, transparent);
+}
+
+.mark {
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  font: inherit;
+  font-family: var(--ifm-font-family-monospace);
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-color);
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: 8px;
+}
+
+.inputOk {
+  border-color: var(--ifm-color-success);
+}
+
+.inputKo {
+  border-color: var(--ifm-color-danger);
+}
+
+.feedback {
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid;
+}
+
+.feedback p:last-child {
+  margin-bottom: 0;
+}
+
+.fbOk {
+  border-color: var(--ifm-color-success);
+  background: color-mix(in srgb, var(--ifm-color-success) 12%, transparent);
+}
+
+.fbKo {
+  border-color: var(--ifm-color-danger);
+  background: color-mix(in srgb, var(--ifm-color-danger) 10%, transparent);
+}
+
+.verdict {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.primary {
+  background: var(--ifm-color-primary);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.6rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--ifm-color-primary-dark);
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.summary {
+  text-align: center;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.score {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.score span {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.percent {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.summary .bar {
+  max-width: 320px;
+  margin: 0 auto 0.75rem;
+}
+
+.tier_success .bar > div {
+  background: var(--ifm-color-success);
+}
+
+.tier_warning .bar > div {
+  background: var(--ifm-color-warning);
+}
+
+.tier_danger .bar > div {
+  background: var(--ifm-color-danger);
+}
+
+.review {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.review li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.review li > span:first-child {
+  font-weight: 700;
+}
+
+.ok > span:first-child {
+  color: var(--ifm-color-success);
+}
+
+.ko > span:first-child {
+  color: var(--ifm-color-danger);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,264 @@
+// Banco de preguntas: Estructuras de control (docs/Android/1-sobre-kotlin/12-estructuras-control.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::ctl-if-expr::[markdown]¿Qué muestra este código?
+```kotlin
+val edad \= 20
+val mensaje \= if (edad >\= 18) "Mayor" else "Menor"
+println(mensaje)
+```{
+=`Mayor`
+~`Menor`
+~`Unit`
+~Error de compilación
+####En Kotlin `if` es una expresión y devuelve el valor de la rama que se ejecuta.
+}
+
+::ctl-if-sin-else::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val n \= 5
+val texto \= if (n > 0) "positivo"
+```{
+=Error de compilación\: usado como expresión, `if` necesita `else`
+~Compila y `texto` vale `null` si `n` no es positivo
+~Compila y `texto` vale `""` si `n` no es positivo
+~Compila pero lanza una excepción si `n` no es positivo
+####Cuando `if` se usa como expresión, el `else` es obligatorio porque la variable necesita valor en todos los casos.
+}
+
+::ctl-ternario::[markdown]¿Cuál es el equivalente en Kotlin al operador ternario `condicion ? a \: b` de Java?{
+=Usar `if` como expresión\: `if (condicion) a else b`
+~El operador `?\:`
+~La función `ternary()`
+~Kotlin tiene el mismo operador ternario
+####Kotlin no tiene operador ternario porque `if` ya devuelve un valor. `?\:` es el operador elvis, que es otra cosa.
+}
+
+::ctl-elseif-primera::[markdown]En una cadena `if - else if - else`, si se cumplen varias condiciones, ¿qué bloque se ejecuta?{
+=Solo el de la primera condición que sea `true`
+~Los de todas las condiciones que sean `true`
+~Solo el de la última condición que sea `true`
+~Solo el bloque `else`
+####Las condiciones se evalúan en orden y, al cumplirse una, el resto ya no se evalúa.
+}
+
+::ctl-when-agrupado::[markdown]¿Qué muestra este código?
+```kotlin
+val diaSemana \= 7
+when (diaSemana) \{
+    1 -> println("Lunes")
+    6, 7 -> println("Fin de semana")
+    else -> println("Otro día")
+\}
+```{
+=Fin de semana
+~Otro día
+~Fin de semana y Otro día
+~No muestra nada
+####Varios valores pueden agruparse en una misma rama separándolos con comas.
+}
+
+::ctl-when-sin-break::[markdown]¿Qué diferencia hay entre el `when` de Kotlin y el `switch` de Java respecto a `break`?{
+=En `when` no hace falta `break`\: solo se ejecuta la rama que coincide
+~En `when` hay que poner `break` en cada rama, igual que en Java
+~En `when` se ejecutan también las ramas siguientes a la que coincide
+~En `when` solo se puede usar `break` en la rama `else`
+####Esto evita el error típico de olvidar el `break` en el `switch` de Java.
+}
+
+::ctl-when-in::[markdown]¿Qué muestra este código?
+```kotlin
+val nota \= 6
+when (nota) \{
+    in 0..4 -> println("Suspenso")
+    in 5..6 -> println("Aprobado")
+    in 7..10 -> println("Notable o más")
+    else -> println("Nota no válida")
+\}
+```{
+=Aprobado
+~Suspenso
+~Notable o más
+~Nota no válida
+####`in 5..6` incluye los dos extremos, así que el `6` entra en esa rama.
+}
+
+::ctl-when-orden::[markdown]¿Qué muestra este código?
+```kotlin
+val n \= 15
+val texto \= when \{
+    n % 3 \=\= 0 -> "Fizz"
+    n % 15 \=\= 0 -> "FizzBuzz"
+    else -> n.toString()
+\}
+println(texto)
+```{
+=Fizz
+~FizzBuzz
+~15
+~Fizz y FizzBuzz
+####Se ejecuta la primera rama cuya condición es `true`; como `15 % 3 \=\= 0`, el orden de las ramas importa.
+}
+
+::ctl-when-expr-else::[markdown]Si usamos `when` como expresión con un `Int`, ¿qué exige el compilador?{
+=Cubrir todos los casos posibles, normalmente con una rama `else`
+~Nada, si no coincide ninguna rama devuelve `null`
+~Que todas las ramas devuelvan `Unit`
+~Que haya como máximo tres ramas
+####Solo con enumeraciones y clases selladas se puede omitir el `else` si se cubren todos sus valores.
+}
+
+::ctl-for-clasico::[markdown]¿Cómo se recorren en Kotlin las posiciones `0` a `9`, equivalente al `for (int i \= 0; i < 10; i++)` de Java?{
+=`for (i in 0..<10)`
+~`for (i \= 0; i < 10; i++)`
+~`for (i in 0..10)`
+~`for (var i in 0..<10)`
+####Kotlin no tiene el `for` clásico; la variable del bucle se declara sin `val` ni `var`. `0..10` incluiría también el 10.
+}
+
+::ctl-until::[markdown]¿Qué valores recorre `for (i in 0 until 5)`?{
+=`0, 1, 2, 3, 4`
+~`0, 1, 2, 3, 4, 5`
+~`1, 2, 3, 4, 5`
+~`1, 2, 3, 4`
+####`until` (igual que `..<`) no incluye el último valor.
+}
+
+::ctl-downto-step::[markdown]¿Qué muestra este código?
+```kotlin
+for (i in 10 downTo 0 step 4) \{
+    print("$i ")
+\}
+```{
+=`10 6 2 `
+~`10 6 2 0 `
+~`0 4 8 `
+~`10 4 `
+####Baja de 4 en 4 desde 10\: 10, 6, 2; el siguiente sería -2, que queda fuera.
+}
+
+::ctl-while-falso::[markdown]¿Qué muestra este código?
+```kotlin
+var c \= 10
+while (c < 5) \{
+    println(c)
+    c++
+\}
+```{
+=No muestra nada
+~`10`
+~`10` y luego `11`
+~Se queda en un bucle infinito
+####`while` comprueba la condición antes de cada vuelta; como es `false` desde el principio, el bloque no se ejecuta.
+}
+
+::ctl-dowhile::[markdown]¿Cuántas veces se ejecuta como mínimo el bloque de un `do-while`?{
+=Una vez, aunque la condición sea `false` desde el principio
+~Ninguna, si la condición es `false`
+~Dos veces
+~Tantas como indique la condición
+####La condición se comprueba después de cada vuelta.
+}
+
+::ctl-break-continue::[markdown]¿Qué muestra este código?
+```kotlin
+for (i in 1..10) \{
+    if (i \=\= 3) continue
+    if (i \=\= 6) break
+    print("$i ")
+\}
+```{
+=`1 2 4 5 `
+~`1 2 3 4 5 `
+~`1 2 4 5 6 `
+~`1 2 `
+####`continue` salta el 3 y `break` termina el bucle al llegar al 6 antes de mostrarlo.
+}
+
+::ctl-etiqueta::[markdown]¿Qué muestra este código?
+```kotlin
+buscar@ for (fila in 1..3) \{
+    for (columna in 1..3) \{
+        if (fila * columna \=\= 4) \{
+            println("Fila $fila, columna $columna")
+            break@buscar
+        \}
+    \}
+\}
+```{
+=Una sola línea\: `Fila 2, columna 2`
+~Dos líneas\: `Fila 2, columna 2` y `Fila 4, columna 1`
+~Una línea\: `Fila 1, columna 4`
+~No muestra nada
+####La primera casilla con producto 4 es (2, 2) y `break@buscar` sale de los dos bucles.
+}
+
+::ctl-foreach-continue::[markdown]Dentro de un `forEach \{ \}`, ¿cómo se salta al siguiente elemento (como haría `continue`)?{
+=Con `return@forEach`
+~Con `continue`
+~Con `break`
+~Con `next`
+####`forEach` no es un bucle sino una función con una lambda, así que `break` y `continue` no funcionan.
+}
+
+::ctl-repetitivas::[markdown]¿Cuáles de estas son estructuras repetitivas (bucles) de Kotlin?{
+~%50%`for`
+~%50%`do-while`
+~%-100%`when`
+~%-100%`if`
+####`if` y `when` son estructuras condicionales.
+}
+
+::ctl-rango-sin-fin::[markdown]¿Qué rangos **no** incluyen el valor `10`?{
+~%50%`0..<10`
+~%50%`0 until 10`
+~%-100%`0..10`
+~%-100%`10 downTo 0`
+####`..<` y `until` excluyen el último valor; `..` y `downTo` lo incluyen.
+}
+
+::ctl-when-sin-else::[markdown]¿En qué casos puede omitirse el `else` de un `when` usado como expresión si hay una rama para cada valor?{
+~%50%Con enumeraciones
+~%50%Con clases selladas
+~%-100%Con `String`
+~%-100%Con `Int`
+####El compilador conoce todos los valores posibles de una enumeración o de una clase sellada.
+}
+
+::ctl-when-ramas::[markdown]¿Qué se puede usar en las ramas de un `when` con argumento?{
+~%50%Comprobar un rango con `in`
+~%50%Comprobar el tipo con `is`
+~%-100%Escribir `break` al final de cada rama
+~%-100%Escribir `case` antes de cada valor
+####`in` y `is` permiten condiciones más ricas que el `switch` de Java.
+}
+
+::ctl-kw-in::[markdown]Escribe la palabra clave que comprueba si un valor está dentro de un rango (por ejemplo `edad ___ 18..65`).{
+=in
+####Con `!in` se comprueba que está fuera.
+}
+
+::ctl-fn-repeat::[markdown]Escribe el nombre de la función de la librería estándar que repite una lambda un número concreto de veces (sin paréntesis).{
+=repeat
+####Ejemplo\: `repeat(3) \{ println("Hola") \}`.
+}
+
+::ctl-kw-continue::[markdown]Escribe la palabra reservada que salta el resto de la vuelta actual y pasa a la siguiente.{
+=continue
+####`break`, en cambio, termina el bucle.
+}
+
+::ctl-kw-downto::[markdown]Escribe la palabra que crea un rango descendente, como en `10 ___ 1`.{
+=downTo
+=downto
+####Se escribe `10 downTo 1` y recorre 10, 9, ..., 1.
+}
+
+::ctl-ternario-tf::[markdown]Kotlin dispone del operador ternario `condicion ? a \: b`, igual que Java.{F
+####No existe\: se usa `if` como expresión.}
+
+::ctl-dowhile-tf::[markdown]En un bucle `do-while` el bloque se ejecuta al menos una vez.{T
+####La condición se evalúa al final de cada vuelta.}
+
+::ctl-break-foreach::[markdown]Se puede terminar un `forEach` antes de tiempo escribiendo `break` dentro de su lambda.{F
+####`forEach` es una función, no un bucle; para terminar antes conviene usar un `for`.}

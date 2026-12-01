@@ -1,0 +1,263 @@
+// Banco de preguntas: Funciones y lambdas (docs/Android/1-sobre-kotlin/14-funciones-lambdas.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::fun-orden-superior::[markdown]¿Qué muestra este código?
+```kotlin
+fun operacion(a\: Int, b\: Int, funcion\: (Int, Int) -> Int)\: Int \{
+    return funcion(a, b)
+\}
+fun resta(a\: Int, b\: Int)\: Int \{
+    return a - b
+\}
+println(operacion(10, 5, \:\:resta))
+```{
+=`5`
+~`15`
+~`50`
+~Error de compilación
+####`\:\:resta` es una referencia a la función `resta`, que `operacion` aplica a 10 y 5.
+}
+
+::fun-lambda-suma::[markdown]¿Qué muestra este código?
+```kotlin
+val suma \= \{ a\: Int, b\: Int -> a + b \}
+println(suma(10, 5))
+```{
+=`15`
+~`105`
+~`10 + 5`
+~Error de compilación
+####La lambda se guarda en una variable y se invoca como cualquier función.
+}
+
+::fun-param-val::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+fun duplicar(numero\: Int)\: Int \{
+    numero \= numero * 2
+    return numero
+\}
+```{
+=Error de compilación\: los parámetros son de solo lectura y no se pueden reasignar
+~Compila y devuelve el doble del valor recibido
+~Compila pero modifica la variable original del que llama
+~Compila pero lanza una excepción al ejecutar
+####Hay que copiar el valor en una variable local `var`.
+}
+
+::fun-defecto::[markdown]¿Qué muestra este código?
+```kotlin
+fun saludar(nombre\: String \= "Mundo") \{
+    println("Hola, $nombre!")
+\}
+saludar()
+saludar("Juan")
+```{
+=Dos líneas\: `Hola, Mundo!` y `Hola, Juan!`
+~Dos líneas\: `Hola, !` y `Hola, Juan!`
+~Error de compilación al llamar sin argumentos
+~Dos líneas\: `Hola, Mundo!` y `Hola, Mundo!`
+####Si no se pasa argumento se usa el valor por defecto.
+}
+
+::fun-nombrados::[markdown]¿Qué muestra este código?
+```kotlin
+fun crearUsuario(nombre\: String, edad\: Int \= 18, activo\: Boolean \= true) \{
+    println("$nombre $edad $activo")
+\}
+crearUsuario(nombre \= "Ana", activo \= false)
+```{
+=`Ana 18 false`
+~`Ana false true`
+~`Ana 18 true`
+~Error de compilación\: falta el argumento `edad`
+####Con argumentos con nombre podemos saltarnos `edad`, que toma su valor por defecto.
+}
+
+::fun-it::[markdown]¿Qué muestra este código?
+```kotlin
+val cuadrado\: (Int) -> Int \= \{ it * it \}
+println(cuadrado(4))
+```{
+=`16`
+~`8`
+~`4`
+~Error de compilación\: falta declarar `it`
+####`it` es el nombre implícito del único parámetro de una lambda.
+}
+
+::fun-lambda-multilinea::[markdown]¿Qué muestra este código?
+```kotlin
+val suma\: (Int, Int) -> Int \= \{ a, b ->
+    val resultado \= a + b
+    println("Suma\: $resultado")
+    resultado * 2
+\}
+println(suma(1, 2))
+```{
+=Dos líneas\: `Suma\: 3` y `6`
+~Dos líneas\: `Suma\: 3` y `3`
+~Una línea\: `6`
+~Error de compilación\: falta `return`
+####El valor devuelto es el de la última expresión de la lambda.
+}
+
+::fun-vararg::[markdown]¿Qué muestra este código?
+```kotlin
+fun sumar(vararg numeros\: Int)\: Int \{
+    var suma \= 0
+    for (numero in numeros) \{
+        suma +\= numero
+    \}
+    return suma
+\}
+println(sumar(1, 2, 3) + sumar())
+```{
+=`6`
+~`3`
+~Error de compilación\: `sumar()` necesita al menos un argumento
+~`123`
+####Con `vararg` se pueden pasar cero o más argumentos; `sumar()` devuelve 0.
+}
+
+::fun-extension::[markdown]¿Qué muestra este código?
+```kotlin
+fun String.invertir()\: String \{
+    return this.reversed()
+\}
+println("Hola".invertir())
+```{
+=`aloH`
+~`Hola`
+~`HOLA`
+~Error de compilación\: `String` no se puede ampliar
+####Una función de extensión se llama como si fuera un método de la clase; `this` es el objeto receptor.
+}
+
+::fun-tipo-funcion::[markdown]¿Qué significa el tipo `(Int, Int) -> Int`?{
+=Una función que recibe dos `Int` y devuelve un `Int`
+~Una función que recibe un `Int` y devuelve dos
+~Una tupla de tres enteros
+~Una función que no devuelve nada
+####Entre paréntesis van los tipos de los parámetros y tras la flecha el tipo de retorno.
+}
+
+::fun-primera-clase::[markdown]¿Qué significa que las funciones en Kotlin son "ciudadanos de primera clase"?{
+=Que se pueden tratar como cualquier otro valor\: guardarlas en variables, pasarlas y devolverlas
+~Que se ejecutan antes que el resto del código
+~Que solo pueden definirse dentro de una clase
+~Que no pueden recibir parámetros
+####Esto permite las funciones de orden superior y las lambdas.
+}
+
+::fun-def-orden-superior::[markdown]¿Qué es una función de orden superior?{
+=Una función que recibe otra función como parámetro o la devuelve
+~Una función con más de tres parámetros
+~Una función declarada en el nivel superior del archivo
+~Una función con valores por defecto
+####Ejemplo\: `operacion(a, b, funcion)`, que recibe `funcion`.
+}
+
+::fun-it-cuando::[markdown]¿Cuándo se puede usar `it` dentro de una lambda?{
+=Cuando la lambda tiene un único parámetro y no le hemos dado nombre
+~Cuando la lambda no tiene parámetros
+~Siempre, aunque tenga varios parámetros
+~Solo en las lambdas con varias líneas
+####`it` es el nombre implícito del único parámetro.
+}
+
+::fun-trailing::[markdown]¿Qué es una *trailing lambda*?{
+=Una lambda que es el último parámetro y se escribe fuera de los paréntesis
+~Una lambda que se ejecuta al final del programa
+~Una lambda sin parámetros
+~Una lambda que devuelve `Unit`
+####Si es el único parámetro, los paréntesis pueden omitirse\: `numeros.forEach \{ ... \}`.
+}
+
+::fun-return-lambda::[markdown]En una lambda de varias líneas, ¿cómo se indica el valor que devuelve?{
+=Es el valor de la última expresión del bloque
+~Con `return`, obligatoriamente al final
+~Con `yield`
+~Siempre devuelve `Unit`
+####En una lambda no se usa `return`.
+}
+
+::fun-ext-fuente::[markdown]¿Qué permite una función de extensión?{
+=Añadir funciones a una clase existente sin heredar de ella ni modificar su código
+~Modificar el código fuente de la clase original
+~Crear una subclase automáticamente
+~Sobrescribir los métodos privados de la clase
+####Se declara como `fun String.invertir()`.
+}
+
+::fun-primera-clase-m::[markdown]¿Qué se puede hacer con una función en Kotlin al ser de primera clase?{
+~%50%Guardarla en una variable
+~%50%Pasarla como argumento a otra función
+~%-100%Cambiar su código fuente en ejecución
+~%-100%Llamarla únicamente desde `main`
+####También se pueden devolver desde otras funciones.
+}
+
+::fun-nombrados-m::[markdown]¿Qué ventajas aportan los argumentos con nombre?{
+~%50%Permiten cambiar el orden de los argumentos
+~%50%Permiten saltarse los parámetros con valor por defecto
+~%-100%Hacen que la función se ejecute más rápido
+~%-100%Permiten reasignar los parámetros
+####Mejoran la legibilidad y se usan constantemente en Jetpack Compose.
+}
+
+::fun-lambdas-validas::[markdown]¿Cuáles de estas declaraciones **compilan**?{
+~%50%`val s \= \{ a\: Int, b\: Int -> a + b \}`
+~%50%`val s\: (Int, Int) -> Int \= \{ a, b -> a + b \}`
+~%-100%`val s \= \{ a, b -> a + b \}`
+~%-100%`val s\: (Int, Int) -> Int \= \{ it + 1 \}`
+####Sin tipos en ningún sitio el compilador no puede inferirlos, y `it` solo vale con un parámetro.
+}
+
+::fun-compose-m::[markdown]¿Qué características de las funciones se usan constantemente en Jetpack Compose?{
+~%50%Argumentos con nombre
+~%50%Lambdas finales (*trailing lambdas*)
+~%-100%Parámetros reasignables
+~%-100%Excepciones comprobadas
+####Por ejemplo `Button(onClick \= \{ ... \}) \{ Text("Pulsa") \}`.
+}
+
+::fun-kw-fun::[markdown]Escribe la palabra clave con la que se define una función en Kotlin.{
+=fun
+####Se escribe `fun nombre(parametros)\: Tipo`.
+}
+
+::fun-kw-vararg::[markdown]Escribe el modificador que permite a un parámetro recibir un número variable de argumentos.{
+=vararg
+####Dentro de la función se comporta como un array.
+}
+
+::fun-kw-it::[markdown]Escribe el nombre implícito del único parámetro de una lambda.{
+=it
+####Si hay varios parámetros hay que nombrarlos.
+}
+
+::fun-op-ref::[markdown]Escribe el operador que antecede al nombre de una función para pasarla como referencia, como en `operacion(10, 5, ___suma)`.{
+=\:\:
+####`\:\:suma` es una referencia a la función `suma`.
+}
+
+::fun-param-reasignable::[markdown]Los parámetros de una función en Kotlin se pueden reasignar dentro de la función.{F
+####Son de solo lectura, como si fueran `val`.}
+
+::fun-lambda-return::[markdown]En una lambda de varias líneas hay que usar siempre `return` para devolver el resultado.{F
+####El resultado es la última expresión del bloque.}
+
+::fun-ext-sin-herencia::[markdown]Una función de extensión permite añadir funcionalidad a una clase sin heredar de ella.{T
+####Y sin modificar su código fuente.}
+
+::fun-trailing-code::[markdown]¿Qué muestra este código?
+```kotlin
+val numeros \= listOf(1, 2, 3)
+numeros.forEach \{ n -> print(n) \}
+```{
+=`123`
+~`[1, 2, 3]`
+~`3`
+~Error de compilación\: faltan los paréntesis de `forEach`
+####La lambda es el único parámetro de `forEach`, así que los paréntesis pueden omitirse.
+}

@@ -1,3 +1,5 @@
+import Quiz from '@site/src/components/Quiz';
+
 # Gestión de estado en Jetpack Compose
 
 Con Compose definimos la interfaz de usuario de manera declarativa: describimos cómo se ve la pantalla **en función del estado** de la aplicación, y cuando el estado cambia, Compose vuelve a dibujar automáticamente las partes afectadas.
@@ -251,6 +253,10 @@ También existe `collectAsState()`, que funciona igual pero sigue recogiendo el 
 - El estado de la interfaz se guarda con `mutableStateOf` envuelto en `remember` o `rememberSaveable`, y se suele declarar con `by`.
 - Los composables deberían ser, siempre que se pueda, *stateless*: reciben el estado como parámetros y notifican los eventos mediante lambdas.
 - Cuando el estado forma parte de la lógica de la pantalla, se eleva hasta un **ViewModel**, que lo expone como un `StateFlow` que la interfaz recoge con `collectAsStateWithLifecycle()`.
+
+## Test de autoevaluación
+
+<Quiz bank="22-state-management" count={10} />
 
 ## Recursos
 

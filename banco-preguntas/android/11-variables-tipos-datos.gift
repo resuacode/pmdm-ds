@@ -1,0 +1,245 @@
+// Banco de preguntas: Tipos de variables y datos (docs/Android/1-sobre-kotlin/11-variables-tipos-datos.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::var-inferencia::[markdown]En `val edad \= 25`, ¿de qué tipo es `edad` y quién lo decide?{
+=`Int`, lo infiere el compilador
+~`Long`, lo decide el sistema en ejecución
+~Cualquier tipo numérico, puede cambiar después
+~`Number`, porque no se ha indicado el tipo
+####En las variables implícitas el compilador infiere el tipo a partir del valor inicial.
+}
+
+::var-no-dinamico::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+var dato \= 5
+dato \= "cinco"
+```{
+=Error de compilación\: `dato` es `Int` y no se le puede asignar un `String`
+~Compila y `dato` pasa a ser un `String`
+~Compila pero lanza una excepción al ejecutar
+~Compila y `dato` vale `5` porque la segunda línea se ignora
+####Inferir el tipo no significa tipado dinámico\: una vez asignado un tipo, no cambia.
+}
+
+::var-int-long::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val pequeno\: Int \= 10
+val grande\: Long \= pequeno
+```{
+=Error de compilación\: no hay conversiones implícitas entre tipos numéricos
+~Compila y `grande` vale `10`
+~Compila pero pierde precisión
+~Compila y lanza una excepción al ejecutar
+####Hay que convertir explícitamente con `pequeno.toLong()`.
+}
+
+::var-char::[markdown]¿Qué tipo tiene el valor `'A'` en Kotlin?{
+=`Char`
+~`String`
+~`Byte`
+~`Any`
+####Las comillas simples se usan para un único carácter (`Char`) y las dobles para cadenas (`String`).
+}
+
+::var-lista-mutable::[markdown]¿Qué muestra este código?
+```kotlin
+val lista \= mutableListOf(1, 2, 3)
+lista[0] \= 10
+println(lista)
+```{
+=`[10, 2, 3]`
+~`[1, 2, 3]`
+~Error de compilación, porque `lista` es `val`
+~`[10]`
+####`val` impide cambiar la referencia, pero una lista mutable sí permite modificar sus elementos.
+}
+
+::var-lista-solo-lectura::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val lista \= listOf(1, 2, 3, 4, 5)
+lista[0] \= 10
+```{
+=Error de compilación\: `listOf` crea una lista de solo lectura
+~Compila y la lista pasa a ser `[10, 2, 3, 4, 5]`
+~Compila pero lanza una excepción al ejecutar
+~Error de compilación porque `lista` debería ser `var`
+####La inmutabilidad también afecta a los elementos de una lista de solo lectura.
+}
+
+::var-reasignar-lista::[markdown]¿Qué muestra este código?
+```kotlin
+var lista \= listOf(1, 2)
+lista \= listOf(3, 4, 5)
+println(lista)
+```{
+=`[3, 4, 5]`
+~`[1, 2]`
+~`[1, 2, 3, 4, 5]`
+~Error de compilación, porque la lista es de solo lectura
+####La variable es `var`, así que se puede reasignar a otra lista aunque cada lista sea de solo lectura.
+}
+
+::var-toint-null::[markdown]¿Qué muestra este código?
+```kotlin
+val resultado \= "hola".toIntOrNull()
+println(resultado)
+```{
+=`null`
+~`0`
+~Lanza una `NumberFormatException`
+~Error de compilación
+####`toIntOrNull()` devuelve `null` en lugar de lanzar una excepción si el texto no es un número.
+}
+
+::var-toint-excepcion::[markdown]¿Qué ocurre al ejecutar este código?
+```kotlin
+val numero \= "hola".toInt()
+println(numero)
+```{
+=Lanza una `NumberFormatException`
+~Muestra `null`
+~Muestra `0`
+~No compila
+####`toInt()` lanza `NumberFormatException` si el texto no es un número válido.
+}
+
+::var-const-donde::[markdown]¿Dónde NO se puede declarar una constante `const val`?{
+=Dentro de una función cualquiera
+~En el nivel superior de un archivo
+~Dentro de un `object`
+~Dentro de un `companion object`
+####`const` debe declararse a nivel superior, en un `object` o en un `companion object`.
+}
+
+::var-igualdad::[markdown]¿Qué operador compara el **contenido** de dos cadenas en Kotlin?{
+=`\=\=`
+~`\=\=\=`
+~`equals` es obligatorio; `\=\=` no se puede usar con cadenas
+~`\=`
+####En Kotlin `\=\=` llama internamente a `equals()`; `\=\=\=` compara referencias.
+}
+
+::var-plantilla::[markdown]¿Qué muestra este código?
+```kotlin
+val nombre \= "Ana"
+val edad \= 20
+println("Hola, $nombre. El año que viene tendrás $\{edad + 1\} años")
+```{
+=Hola, Ana. El año que viene tendrás 21 años
+~Hola, $nombre. El año que viene tendrás $\{edad + 1\} años
+~Hola, Ana. El año que viene tendrás 20 años
+~Error de compilación
+####Las plantillas de cadena insertan variables con `$` y expresiones con `$\{...\}`.
+}
+
+::var-string-char::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val texto \= "H"
+val caracter \= 'H'
+println(texto \=\= caracter)
+```{
+=Error de compilación\: no se puede comparar un `String` con un `Char`
+~Muestra `true`
+~Muestra `false`
+~Muestra `null`
+####Son tipos distintos y Kotlin no permite compararlos directamente.
+}
+
+::var-float-bits::[markdown]¿Cuántos bits ocupa un `Float`?{
+=32
+~16
+~64
+~8
+####`Float` es de 32 bits y `Double` de 64 bits.
+}
+
+::var-set-unico::[markdown]¿Qué tipo de colección almacena elementos **únicos**?{
+=`Set`
+~`List`
+~`Map`
+~`Array`
+####`List` es ordenada y admite repetidos, `Map` guarda pares clave-valor y `Array` elementos del mismo tipo.
+}
+
+::var-set-tam::[markdown]¿Qué muestra este código?
+```kotlin
+val colores \= setOf("Rojo", "Verde", "Rojo")
+println(colores.size)
+```{
+=`2`
+~`3`
+~`1`
+~Error de compilación
+####Un `Set` no guarda elementos repetidos.
+}
+
+::var-nulable::[markdown]¿Cómo se declara una variable `texto` de tipo cadena que puede contener `null`?{
+=`val texto\: String? \= null`
+~`val texto\: String \= null`
+~`val texto\: null String`
+~`val texto\: String! \= null`
+####Se añade `?` al tipo para que admita `null`.
+}
+
+::var-enteros::[markdown]¿Cuáles de estos tipos almacenan números **enteros**?{
+~%50%`Byte`
+~%50%`Long`
+~%-100%`Float`
+~%-100%`Double`
+~%-100%`Char`
+####Byte, Short, Int y Long son enteros; Float y Double son de punto flotante.
+}
+
+::var-const-reglas::[markdown]¿Qué requisitos debe cumplir una constante `const`?{
+~%50%Ser `val`
+~%50%Ser de un tipo básico o `String`
+~%-100%Ser `var`
+~%-100%Ser de cualquier clase
+####Además debe declararse a nivel superior, en un `object` o en un `companion object`.
+}
+
+::var-strings-ciertas::[markdown]¿Qué afirmaciones sobre los `String` en Kotlin son correctas?{
+~%50%Son inmutables
+~%50%Se pueden concatenar con `+` creando una nueva cadena
+~%-100%Se modifican en el sitio al concatenar
+~%-100%Se escriben entre comillas simples
+####Concatenar crea una nueva cadena; la original no cambia.
+}
+
+::var-errores-compilacion::[markdown]¿Cuáles de estas líneas producen un **error de compilación**?{
+~%50%`val x \= 1; x \= 2`
+~%50%`val l \= listOf(1); l[0] \= 5`
+~%-100%`var x \= 1; x \= 2`
+~%-100%`val l \= mutableListOf(1); l[0] \= 5`
+####Un `val` no se reasigna y una lista de solo lectura no admite asignar por posición.
+}
+
+::var-kw-inmutable::[markdown]Escribe la palabra clave que declara una variable **inmutable** (no se puede reasignar).{
+=val
+####`var` declara variables mutables.
+}
+
+::var-fn-ornull::[markdown]Escribe el nombre de la función que convierte un texto a `Int` devolviendo `null` si no es válido (sin paréntesis).{
+=toIntOrNull
+####Evita la `NumberFormatException` de `toInt()`.
+}
+
+::var-op-referencia::[markdown]Escribe el operador que compara **referencias** de dos objetos (3 caracteres).{
+=\=\=\=
+####`\=\=` compara el contenido.
+}
+
+::var-excepcion-toint::[markdown]Escribe el nombre de la excepción que lanza `"hola".toInt()`.{
+=NumberFormatException
+=java.lang.NumberFormatException
+####Se produce porque el texto no es un número válido.
+}
+
+::var-dinamico::[markdown]Kotlin es un lenguaje de tipado dinámico porque infiere los tipos de las variables.{F
+####La inferencia es en tiempo de compilación; el tipo no puede cambiar después.}
+
+::var-conv-implicita::[markdown]Kotlin convierte automáticamente un `Int` en `Long` cuando hace falta.{F
+####No hay conversiones implícitas; hay que llamar a `toLong()`.}
+
+::var-string-inmutable::[markdown]Una cadena `String` no puede modificarse una vez creada.{T
+####Para "modificarla" hay que crear una nueva cadena.}

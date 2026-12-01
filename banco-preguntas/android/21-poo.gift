@@ -1,0 +1,307 @@
+// Banco de preguntas: POO en Kotlin (docs/Android/1-sobre-kotlin/21-poo.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::poo-class-kw::[markdown]¿Con qué palabra clave se define una clase en Kotlin?{
+=`class`
+~`object`
+~`struct`
+~`new`
+####Se escribe `class Nombre \{ ... \}`.
+}
+
+::poo-visibilidad-defecto::[markdown]¿Cuál es la visibilidad por defecto de propiedades y métodos en Kotlin?{
+=`public`
+~`private`
+~`internal`
+~`protected`
+####A diferencia de Java, no hay visibilidad de paquete por defecto\: todo es público salvo que se indique lo contrario.
+}
+
+::poo-internal::[markdown]¿Qué alcance tiene un miembro marcado como `internal`?{
+=Es accesible desde el módulo actual
+~Solo desde la propia clase
+~Desde la clase y sus derivadas
+~Desde cualquier módulo
+####`internal` limita la visibilidad al módulo.
+}
+
+::poo-private-set::[markdown]¿Qué efecto tiene `private set` en una propiedad `var`?{
+=Se puede leer desde fuera, pero solo se modifica desde dentro de la clase
+~No se puede leer desde fuera
+~Se puede modificar desde cualquier sitio, pero no leer
+~La propiedad pasa a ser constante
+####El getter sigue siendo público.
+}
+
+::poo-private-set-error::[markdown]Dada esta clase, ¿qué ocurre al ejecutar `main`?
+```kotlin
+class Persona \{
+    var nombre\: String \= "Ana"
+        private set
+\}
+fun main() \{
+    val p \= Persona()
+    println(p.nombre)
+    p.nombre \= "Luis"
+\}
+```{
+=Error de compilación\: el setter es privado
+~Imprime `Ana` y cambia el nombre a `Luis` sin errores
+~Imprime `Ana` y lanza una excepción en tiempo de ejecución
+~Error de compilación en `println`, porque el getter también es privado
+####La lectura es válida, pero la asignación `p.nombre \= "Luis"` no compila.
+}
+
+::poo-setter-custom::[markdown]¿Qué imprime este código?
+```kotlin
+class Persona \{
+    var edad\: Int \= 0
+        set(value) \{
+            field \= if (value >\= 0) value else 0
+        \}
+\}
+fun main() \{
+    val p \= Persona()
+    p.edad \= -10
+    println(p.edad)
+\}
+```{
+=`0`
+~`-10`
+~`10`
+~Lanza una excepción
+####El setter personalizado sustituye los valores negativos por 0.
+}
+
+::poo-setter-nombre::[markdown]¿Qué imprime este código?
+```kotlin
+class Persona \{
+    var nombre\: String \= ""
+        set(value) \{
+            field \= value.replaceFirstChar \{ it.uppercase() \}
+        \}
+\}
+fun main() \{
+    val p \= Persona()
+    p.nombre \= "juan"
+    println(p.nombre)
+\}
+```{
+=`Juan`
+~`juan`
+~`JUAN`
+~Una cadena vacía
+####El setter pone en mayúscula la primera letra antes de guardar el valor.
+}
+
+::poo-field::[markdown]En un setter personalizado, ¿qué representa `field`?{
+=El valor almacenado de la propiedad (backing field)
+~El parámetro que se recibe en el setter
+~La clase que contiene la propiedad
+~Un campo estático de la clase
+####Usar `field` evita la recursión infinita que ocurriría al asignar a la propia propiedad dentro de su setter.
+}
+
+::poo-getter-calculado::[markdown]¿Qué imprime este código?
+```kotlin
+class Rectangulo(val ancho\: Int, val alto\: Int) \{
+    val area\: Int
+        get() \= ancho * alto
+\}
+fun main() \{
+    println(Rectangulo(3, 4).area)
+\}
+```{
+=`12`
+~`7`
+~`34`
+~Error de compilación\: falta inicializar `area`
+####`area` es una propiedad calculada mediante un getter; no necesita inicializador ni backing field.
+}
+
+::poo-constructor-idiomatico::[markdown]¿Cuál es la forma idiomática de declarar la clase `Persona` con propiedades `nombre` y `edad` modificables en su constructor primario?{
+=`class Persona(var nombre\: String, var edad\: Int)`
+~`class Persona(nombre\: String, edad\: Int)`
+~`class Persona \{ constructor(var nombre\: String, var edad\: Int) \}`
+~`class Persona()\: nombre, edad`
+####Añadiendo `val` o `var` a los parámetros del constructor primario, se declaran las propiedades a la vez.
+}
+
+::poo-init-error::[markdown]¿Qué ocurre al ejecutar este código?
+```kotlin
+class Persona(val nombre\: String, val edad\: Int) \{
+    init \{
+        require(edad >\= 0) \{ "La edad no puede ser negativa" \}
+    \}
+\}
+fun main() \{
+    val p \= Persona("Ana", -5)
+    println("Creada")
+\}
+```{
+=Lanza una `IllegalArgumentException` con el mensaje "La edad no puede ser negativa" y no imprime nada
+~Imprime `Creada`
+~Imprime `Creada` y luego lanza la excepción
+~No compila\: `init` no puede usar `require`
+####El bloque `init` se ejecuta al construir el objeto, y `require` lanza `IllegalArgumentException` si la condición es falsa.
+}
+
+::poo-init-orden::[markdown]¿Qué imprime este código?
+```kotlin
+class Demo(val x\: Int) \{
+    init \{
+        println("init $x")
+    \}
+\}
+fun main() \{
+    println("antes")
+    Demo(5)
+    println("después")
+\}
+```{
+=`antes`, `init 5`, `después` (cada una en una línea)
+~`init 5`, `antes`, `después`
+~`antes`, `después`, `init 5`
+~`antes`, `después`
+####El bloque `init` se ejecuta cuando se crea la instancia.
+}
+
+::poo-defecto-constructor::[markdown]Con `class Persona(val nombre\: String \= "", val edad\: Int \= 0)`, ¿cuál de estas llamadas es válida?{
+=Todas\: `Persona()`, `Persona("Ana")` y `Persona("Ana", 30)`
+~Solo `Persona("Ana", 30)`
+~Solo `Persona()`
+~`Persona()` y `Persona("Ana", 30)`, pero no `Persona("Ana")`
+####Con valores por defecto un único constructor sustituye a varios constructores secundarios.
+}
+
+::poo-final::[markdown]¿Qué ocurre si intentamos heredar de una clase declarada simplemente como `class Persona`?{
+=Error de compilación\: las clases son `final` por defecto
+~Funciona sin problemas
+~Compila con una advertencia
+~Funciona solo si la subclase está en el mismo paquete
+####Hay que marcar la clase base con `open`.
+}
+
+::poo-herencia-sintaxis::[markdown]¿Cuál es la sintaxis correcta para que `Empleado` herede de la clase `open class Persona`?{
+=`class Empleado \: Persona()`
+~`class Empleado extends Persona`
+~`class Empleado(Persona)`
+~`class Empleado inherits Persona()`
+####Se usa `\:` seguido del nombre de la clase base y la llamada a su constructor.
+}
+
+::poo-polimorfismo::[markdown]¿Qué imprime este código?
+```kotlin
+open class Persona \{
+    open fun saludar() \= println("Hola, soy una persona")
+\}
+class Empleado \: Persona() \{
+    override fun saludar() \= println("Hola, soy un empleado")
+\}
+fun main() \{
+    val p\: Persona \= Empleado()
+    p.saludar()
+\}
+```{
+=`Hola, soy un empleado`
+~`Hola, soy una persona`
+~Las dos frases, una detrás de otra
+~Error de compilación\: no se puede asignar `Empleado` a `Persona`
+####Polimorfismo\: se ejecuta la implementación de la clase real del objeto.
+}
+
+::poo-override-sin-open::[markdown]Si en la clase base se declara `fun saludar()` (sin `open`) y la clase derivada intenta hacer `override fun saludar()`, ¿qué sucede?{
+=Error de compilación\: el método no es sobrescribible
+~Compila y funciona
+~Compila pero lanza una excepción en ejecución
+~Compila con una advertencia
+####Los miembros también son `final` por defecto.
+}
+
+::poo-abstract-instanciar::[markdown]¿Qué ocurre al ejecutar `val p \= Persona()` si `Persona` es una `abstract class`?{
+=Error de compilación\: no se puede instanciar una clase abstracta
+~Se crea el objeto normalmente
+~Se crea el objeto, pero llamar a sus métodos abstractos lanza una excepción
+~Se crea un objeto anónimo
+####Las clases abstractas solo sirven de base para clases derivadas que implementan sus métodos abstractos.
+}
+
+::poo-interfaz-vs-abstracta::[markdown]¿Qué diferencia clave hay entre una clase abstracta y una interfaz?{
+=Una clase puede implementar varias interfaces, pero solo heredar de una clase
+~Las interfaces no pueden tener métodos con implementación
+~Una clase puede heredar de varias clases abstractas
+~Las interfaces no pueden usarse en Android
+####En Kotlin las interfaces pueden incluir implementaciones por defecto.
+}
+
+::poo-interfaz-defecto::[markdown]¿Qué imprime este código?
+```kotlin
+interface Saludable \{
+    fun saludar()
+    fun despedirse() \{
+        println("¡Adiós!")
+    \}
+\}
+class Empleado \: Saludable \{
+    override fun saludar() \{
+        println("Hola")
+    \}
+\}
+fun main() \{
+    val e \= Empleado()
+    e.saludar()
+    e.despedirse()
+\}
+```{
+=`Hola` y `¡Adiós!`, en líneas distintas
+~Solo `Hola`
+~Error de compilación\: `Empleado` debe implementar `despedirse`
+~Solo `¡Adiós!`
+####`despedirse()` tiene implementación por defecto, así que no es obligatorio sobrescribirla.
+}
+
+::poo-modificadores::[markdown]¿Cuáles de los siguientes son modificadores de visibilidad de Kotlin?{
+~%25%`public`
+~%25%`private`
+~%25%`protected`
+~%25%`internal`
+~%-100%`friend`
+~%-100%`package`
+####Kotlin tiene cuatro\: `public`, `protected`, `private` e `internal`.
+}
+
+::poo-open-sirve::[markdown]¿Para qué se puede utilizar la palabra reservada `open`?{
+~%50%Para permitir que se herede de una clase
+~%50%Para permitir que se sobrescriba un método
+~%-100%Para hacer pública una propiedad
+~%-100%Para permitir instanciar una clase abstracta
+####`open` sirve para clases y miembros, que son `final` por defecto.
+}
+
+::poo-constructor-prop::[markdown]¿Qué declaraciones definen una propiedad `nombre` de tipo `String` en la clase `Persona`?{
+~%50%`class Persona(val nombre\: String)`
+~%50%`class Persona(var nombre\: String)`
+~%-100%`class Persona(nombre\: String)`
+####Sin `val` o `var` el parámetro del constructor no es una propiedad, solo un parámetro.
+}
+
+::poo-open-kw::[markdown]Escribe la palabra clave que hay que poner delante de `class` para que se pueda heredar de ella.{
+=open
+####Ejemplo\: `open class Persona`.
+}
+
+::poo-override-kw::[markdown]Escribe la palabra clave necesaria para sobrescribir un método de la clase base.{
+=override
+}
+
+::poo-init-bloque::[markdown]¿Cómo se llama el bloque que permite ejecutar código al crear un objeto, junto al constructor primario? (una palabra){
+=init
+}
+
+::poo-vf-getters::[markdown]En Kotlin hay que escribir manualmente métodos `getNombre()` y `setNombre()` para acceder a las propiedades.{F
+####Al acceder a `persona.nombre` se llama automáticamente al getter, y al asignar, al setter.}
+
+::poo-vf-secundarios::[markdown]En Kotlin los constructores secundarios se usan poco, porque suele bastar un constructor primario con valores por defecto.{T}
+
+::poo-vf-open-defecto::[markdown]En Kotlin las clases son `open` por defecto, igual que en Java.{F
+####Son `final` por defecto, a diferencia de Java.}

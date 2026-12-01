@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "docusaurus start",
+    "start": "npm run generate:quizzes && docusaurus start",
     "generate:pdfs": "node scripts/generate-section-pdfs.mjs",
-    "build": "npm run generate:pdfs && docusaurus build",
+    "generate:quizzes": "node scripts/build-quizzes.mjs",
+    "build": "npm run generate:quizzes && npm run generate:pdfs && docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

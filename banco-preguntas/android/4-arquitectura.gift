@@ -1,0 +1,219 @@
+// Banco de preguntas: Arquitectura en Android (docs/Android/4-arquitectura.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::arq-sep::[markdown]¿Qué propone el principio de **separación de responsabilidades**?{
+=Dividir la app en capas o componentes con responsabilidades claras, por ejemplo presentación, lógica de negocio y acceso a datos
+~Escribir todo el código de una pantalla en una única clase para encontrarlo fácilmente
+~Separar el código en varios módulos Gradle, uno por pantalla
+~Dividir el equipo de desarrollo en un programador por capa
+####Facilita entender, probar y modificar cada parte de forma independiente.
+}
+
+::arq-mantenibilidad::[markdown]¿Qué busca el principio de **mantenibilidad**?{
+=Que el código sea fácil de entender, modificar y depurar
+~Que la app pueda agregar usuarios sin límite
+~Que la app consuma el mínimo de batería
+~Que la interfaz responda rápido a los eventos
+}
+
+::arq-escalabilidad::[markdown]Diseñar una arquitectura para poder agregar nuevas funcionalidades sin reescribir todo el código corresponde al principio de\:{
+=Escalabilidad
+~Reactividad
+~Pruebas unitarias
+~Separación de responsabilidades
+}
+
+::arq-pruebas::[markdown]¿Por qué una buena arquitectura facilita las pruebas unitarias?{
+=Porque cada componente tiene una responsabilidad concreta y se puede validar de forma automatizada
+~Porque elimina la necesidad de probar la app
+~Porque obliga a probar solo la interfaz de usuario
+~Porque las pruebas se escriben en XML
+}
+
+::arq-principios::[markdown]¿Cuáles de estos son principios básicos de la arquitectura en Android según el documento?{
+~%25%Separación de responsabilidades
+~%25%Escalabilidad
+~%25%Mantenibilidad
+~%25%Reactividad
+~%-100%Duplicación de código
+~%-100%Acoplamiento fuerte entre capas
+}
+
+::arq-mvc::[markdown]En el patrón MVC, ¿qué componente maneja las interacciones del usuario?{
+=El controlador
+~La vista
+~El modelo
+~El repositorio
+####La vista muestra la UI, el controlador gestiona las interacciones y el modelo se encarga de la lógica de negocio y los datos.
+}
+
+::arq-mvp::[markdown]En MVP, ¿qué papel tiene el presentador?{
+=Actúa como intermediario entre la vista y el modelo
+~Dibuja la interfaz de usuario
+~Almacena los datos en la base de datos
+~Sustituye al modelo
+}
+
+::arq-mvvm-vm::[markdown]En MVVM, ¿de qué se encarga el ViewModel?{
+=De la lógica de presentación, actuando de intermediario entre la vista y el modelo
+~De dibujar los composables
+~De acceder directamente al servidor y a la base de datos como única capa
+~De gestionar el ciclo de vida del sistema operativo
+}
+
+::arq-clean::[markdown]¿Cómo se organiza la Clean Architecture según el documento?{
+=En capas (dominio, aplicación e infraestructura) con responsabilidades claras
+~En una única capa que mezcla UI y datos
+~En tres componentes\: modelo, vista y controlador
+~Solo en ViewModels y composables
+}
+
+::arq-hoy::[markdown]¿Qué arquitectura se usa habitualmente hoy con Jetpack Compose?{
+=MVVM siguiendo la guía de arquitectura de Google, a veces con una capa de dominio
+~MVC con vistas XML
+~MVP con presentadores
+~Ninguna, Compose no necesita arquitectura
+####MVC y MVP se usaban sobre todo en apps antiguas basadas en vistas XML.
+}
+
+::arq-curso::[markdown]La arquitectura que se utiliza en el curso es MVVM.{T
+####Es además la recomendada por Google y encaja con ViewModel, Room, DataStore y Flow.}
+
+::arq-livedata::[markdown]Con Jetpack Compose y corrutinas, ¿qué se recomienda hoy en lugar de `LiveData` para exponer datos desde el ViewModel?{
+=`StateFlow`
+~`Handler`
+~`AsyncTask`
+~`BroadcastReceiver`
+####Es lo que se usa en el curso.
+}
+
+::arq-capas::[markdown]¿Qué capas distingue la guía de arquitectura de Android?{
+~%33.33333%Capa de UI
+~%33.33333%Capa de datos
+~%33.33333%Capa de dominio (opcional)
+~%-100%Capa de red obligatoria
+~%-100%Capa de hardware
+}
+
+::arq-ui::[markdown]¿Qué contiene la capa de UI?{
+=Los elementos de UI (composables) y los contenedores de estado (normalmente un ViewModel por pantalla)
+~Repositorios y fuentes de datos
+~Casos de uso reutilizables entre ViewModels
+~Solo las bases de datos locales
+}
+
+::arq-datos::[markdown]¿Qué forma la capa de datos?{
+=Repositorios y fuentes de datos (API remota, base de datos local, preferencias)
+~Composables y ViewModels
+~Solo casos de uso
+~Únicamente la clase `Activity`
+}
+
+::arq-dominio::[markdown]¿Cuándo conviene añadir la capa de dominio?{
+=En apps grandes, para tener casos de uso con lógica reutilizable entre varios ViewModel
+~Siempre, es obligatoria
+~Nunca, está en desuso
+~Solo cuando se usa LiveData
+####Es una capa opcional.
+}
+
+::arq-dependencias::[markdown]¿En qué sentido van las dependencias entre capas?{
+=La UI conoce a los ViewModel, estos a los repositorios y estos a las fuentes de datos, nunca al revés
+~Las fuentes de datos conocen a la UI
+~Los repositorios conocen a los composables
+~Todas las capas se conocen entre sí
+}
+
+::arq-udf::[markdown]En el flujo unidireccional de datos (UDF), ¿cómo fluyen estado y eventos?{
+=El estado fluye hacia abajo (hacia la UI) y los eventos hacia arriba (hacia el ViewModel)
+~El estado fluye hacia arriba y los eventos hacia abajo
+~Ambos fluyen hacia abajo
+~La UI modifica directamente el estado del repositorio
+}
+
+::arq-codigo-fuente::[markdown]Un repositorio de la app obtiene datos de una API con Retrofit. ¿Cómo se denomina Retrofit en la guía de arquitectura?
+```kotlin
+class TareasRepository(
+    private val api\: TareasApi
+) \{
+    suspend fun obtener() \= api.listar()
+\}
+```{
+=Una fuente de datos (data source) de la capa de datos
+~Un elemento de UI
+~Un contenedor de estado
+~Un caso de uso de la capa de dominio
+####Los repositorios exponen los datos y las fuentes de datos (Retrofit, Room, DataStore) los proporcionan.
+}
+
+::arq-codigo-error::[markdown]¿Qué problema de arquitectura tiene este composable?
+```kotlin
+@Composable
+fun Pantalla(repo\: TareasRepository) \{
+    var tareas by remember \{ mutableStateOf(emptyList<Tarea>()) \}
+    LaunchedEffect(Unit) \{
+        tareas \= repo.obtener()
+    \}
+    Text("Tareas\: $\{tareas.size\}")
+\}
+```{
+=La UI accede directamente al repositorio, saltándose el ViewModel que debería preparar el estado
+~`remember` no se puede usar con listas
+~`LaunchedEffect` está prohibido en Compose
+~El texto debería ir en un `Button`
+####Según las capas, la UI debe hablar con el ViewModel y este con el repositorio.
+}
+
+::arq-codigo-eventos::[markdown]En este fragmento, ¿qué representa `viewModel.onAnadir()`?
+```kotlin
+Button(onClick \= \{ viewModel.onAnadir() \}) \{
+    Text("Añadir")
+\}
+```{
+=Un evento que fluye hacia arriba, de la UI al ViewModel
+~Estado que fluye hacia abajo
+~Una llamada del repositorio a la UI
+~Una consulta a la base de datos
+}
+
+::arq-codigo-dependencia::[markdown]¿Qué dependencia entre capas rompe este código?
+```kotlin
+class TareasRepository(
+    private val viewModel\: TareasViewModel
+)
+```{
+=El repositorio conoce al ViewModel, cuando las dependencias deben ir de arriba abajo y nunca al revés
+~El repositorio no puede tener parámetros
+~Los ViewModel no pueden ser clases
+~Ninguna, es el diseño habitual
+}
+
+::arq-mvc-hoy::[markdown]MVC y MVP son las arquitecturas habituales en apps nuevas con Jetpack Compose.{F
+####Se usaban mucho en apps antiguas con vistas XML; hoy lo habitual es MVVM.}
+
+::arq-vm-intermediario::[markdown]En MVVM el ViewModel actúa como intermediario entre la vista y el modelo.{T}
+
+::arq-ui-estado::[markdown]La capa de UI puede modificar directamente las fuentes de datos sin pasar por el ViewModel.{F
+####Las dependencias van en un único sentido, de la UI a los datos pasando por ViewModel y repositorio.}
+
+::arq-sh-udf::[markdown]Escribe las siglas en inglés del principio de flujo unidireccional de datos.{
+=UDF
+=Unidirectional Data Flow
+}
+
+::arq-sh-estado::[markdown]Escribe el nombre del tipo de `Flow` de solo lectura que el ViewModel expone a la UI en este curso\:{
+=StateFlow
+####Sustituye a LiveData en Compose.
+}
+
+::arq-sh-mvvm::[markdown]En MVVM, ¿cómo se llama el componente que actúa como intermediario entre la vista y el modelo?{
+=ViewModel
+=View Model
+}
+
+::arq-sh-capa::[markdown]¿Qué capa de la guía de arquitectura es opcional? (una o dos palabras){
+=dominio
+=capa de dominio
+=domain
+=domain layer
+}

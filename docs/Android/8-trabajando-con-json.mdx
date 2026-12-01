@@ -1,3 +1,5 @@
+import Quiz from '@site/src/components/Quiz';
+
 # Transformar JSON a objetos en Kotlin y viceversa
 
 <iframe width="560" height="315" src="https://www.youtube.com/embed/PFHiDiaD8_0?si=LJj0LRyhbwzd3Q5T" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -406,6 +408,10 @@ val retrofit = Retrofit.Builder()
 ```
 
 En este caso, hemos añadido el convertidor de Gson al servicio de Retrofit con `GsonConverterFactory.create()` (dependencia `com.squareup.retrofit2:converter-gson`). Con Gson, si el nombre de una propiedad no coincide con el del JSON, se utiliza la anotación `@SerializedName("full_name")` en lugar de `@SerialName`.
+
+## Test de autoevaluación
+
+<Quiz bank="8-trabajando-con-json" count={10} />
 
 ## Recursos
 

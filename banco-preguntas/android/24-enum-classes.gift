@@ -1,0 +1,264 @@
+// Banco de preguntas: Enum classes (docs/Android/1-sobre-kotlin/24-enum-classes.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::enum-def::[markdown]¿Para qué sirven las enumeraciones (`enum class`)?{
+=Para definir un conjunto fijo de constantes
+~Para almacenar datos mutables
+~Para crear una única instancia global
+~Para representar subclases con propiedades distintas
+}
+
+::enum-acceso::[markdown]Dada `enum class Color \{ ROJO, VERDE, AZUL \}`, ¿cómo se accede a la constante `ROJO`?{
+=`Color.ROJO`
+~`Color\#ROJO`
+~`Color\:\:ROJO()`
+~`Color("ROJO")`
+####Con la notación de punto.
+}
+
+::enum-name-ordinal::[markdown]¿Qué imprime este código?
+```kotlin
+enum class Color \{ ROJO, VERDE, AZUL \}
+fun main() \{
+    println(Color.VERDE.name)
+    println(Color.VERDE.ordinal)
+\}
+```{
+=`VERDE` y `1`
+~`VERDE` y `2`
+~`Color.VERDE` y `1`
+~`1` y `VERDE`
+####`name` es el nombre de la constante y `ordinal` su posición, empezando en 0.
+}
+
+::enum-ordinal-primero::[markdown]¿Qué valor tiene `ordinal` de la primera constante de una enumeración?{
+=`0`
+~`1`
+~`-1`
+~Depende del nombre
+}
+
+::enum-minusculas::[markdown]¿Qué imprime este código?
+```kotlin
+enum class Color(val rgb\: Int) \{
+    ROJO(0xFF0000),
+    VERDE(0x00FF00),
+    AZUL(0x0000FF);
+    fun nombreEnMinusculas()\: String \{
+        return name.lowercase()
+    \}
+\}
+fun main() \{
+    println(Color.AZUL.nombreEnMinusculas())
+\}
+```{
+=`azul`
+~`AZUL`
+~`Azul`
+~`255`
+####El método devuelve `name.lowercase()`.
+}
+
+::enum-rgb::[markdown]¿Qué imprime este código?
+```kotlin
+enum class Color(val rgb\: Int) \{
+    ROJO(0xFF0000),
+    VERDE(0x00FF00),
+    AZUL(0x0000FF);
+    fun nombreEnMinusculas()\: String \{
+        return name.lowercase()
+    \}
+\}
+fun main() \{
+    println(Color.AZUL.rgb)
+\}
+```{
+=`255`
+~`0000FF`
+~`AZUL`
+~`0xFF`
+####`0x0000FF` es un literal entero hexadecimal, que se imprime en decimal\: 255.
+}
+
+::enum-entries::[markdown]¿Qué imprime este código?
+```kotlin
+enum class Color \{ ROJO, VERDE, AZUL \}
+fun main() \{
+    for (c in Color.entries) \{
+        print(c.name.first())
+    \}
+\}
+```{
+=`RVA`
+~`ROJOVERDEAZUL`
+~`012`
+~Error de compilación\: `entries` no existe
+####`entries` devuelve todas las constantes en el orden en que se declaran; se imprime la primera letra de cada una.
+}
+
+::enum-entries-vs-values::[markdown]¿Qué propiedad devuelve la lista de todas las constantes y sustituye a la antigua función `values()`?{
+=`entries`
+~`all`
+~`constants`
+~`items`
+}
+
+::enum-valueof::[markdown]¿Qué ocurre al ejecutar `Color.valueOf("NEGRO")` si `NEGRO` no es una constante de `Color`?{
+=Lanza una excepción
+~Devuelve `null`
+~Devuelve la primera constante
+~Error de compilación
+####`valueOf` lanza `IllegalArgumentException` si no existe.
+}
+
+::enum-valueof-ok::[markdown]¿Qué imprime `println(Color.valueOf("VERDE").ordinal)` con `enum class Color \{ ROJO, VERDE, AZUL \}`?{
+=`1`
+~`0`
+~`2`
+~`VERDE`
+}
+
+::enum-puntocoma::[markdown]¿Por qué hay un `;` tras la última constante en `AZUL(0x0000FF);`?{
+=Porque separa la lista de constantes de los miembros (métodos, propiedades) de la enumeración
+~Porque todas las sentencias de Kotlin lo exigen
+~Porque la última constante siempre lo lleva
+~Porque indica que la enumeración está cerrada
+####Es obligatorio cuando la enumeración declara propiedades o métodos tras las constantes.
+}
+
+::enum-when::[markdown]¿Qué imprime este código?
+```kotlin
+enum class Color \{ ROJO, VERDE, AZUL \}
+fun describir(color\: Color)\: String \= when (color) \{
+    Color.ROJO -> "Color cálido"
+    Color.VERDE, Color.AZUL -> "Color frío"
+\}
+fun main() \{
+    println(describir(Color.AZUL))
+\}
+```{
+=`Color frío`
+~`Color cálido`
+~Error de compilación\: falta la rama `else`
+~`Color.AZUL`
+####Todos los casos están cubiertos, por lo que no hace falta `else` en un `when` usado como expresión.
+}
+
+::enum-when-falta::[markdown]Si en un `when` usado como expresión sobre una enum faltan constantes y no hay `else`, ¿qué ocurre?{
+=Error de compilación
+~Devuelve `null` en los casos no cubiertos
+~Lanza una excepción en tiempo de ejecución
+~Se usa la primera constante por defecto
+####El compilador obliga a cubrir todos los casos.
+}
+
+::enum-herencia::[markdown]¿Puede una enumeración heredar de otra clase?{
+=No, ya hereda implícitamente de `Enum`, aunque puede implementar interfaces
+~Sí, siempre que la clase sea `open`
+~Sí, de cualquier clase
+~No puede heredar ni implementar nada
+}
+
+::enum-interfaz::[markdown]¿Qué imprime este código?
+```kotlin
+interface Describible \{
+    fun describir()\: String
+\}
+enum class Dia \: Describible \{
+    LUNES \{
+        override fun describir() \= "Primer día"
+    \},
+    MARTES \{
+        override fun describir() \= "Segundo día"
+    \}
+\}
+fun main() \{
+    println(Dia.MARTES.describir())
+\}
+```{
+=`Segundo día`
+~`Primer día`
+~`MARTES`
+~Error de compilación\: una enum no puede implementar interfaces
+####Cada constante aporta su propia implementación del método.
+}
+
+::enum-constructor::[markdown]En `enum class Color(val rgb\: Int)`, ¿cómo se asigna el valor `rgb` a cada constante?{
+=Pasándolo entre paréntesis al declarar la constante\: `ROJO(0xFF0000)`
+~Con un método `setRgb()` posterior
+~Con `ROJO.rgb \= 0xFF0000` fuera de la enum
+~No se puede\: las constantes no tienen propiedades
+}
+
+::enum-puede::[markdown]¿Qué puede tener una enumeración?{
+~%25%Propiedades
+~%25%Métodos
+~%25%Constructores personalizados
+~%25%Implementación de interfaces
+~%-100%Herencia de otra clase
+~%-100%Constantes que se añadan en tiempo de ejecución
+####Las constantes son un conjunto fijo y ya hereda de `Enum`.
+}
+
+::enum-miembros-enum::[markdown]¿Qué miembros tiene toda constante de una enumeración?{
+~%50%`name`
+~%50%`ordinal`
+~%-100%`copy()`
+~%-100%`component1()`
+####`copy()` y `componentN()` son de las data classes.
+}
+
+::enum-uso-recorrer::[markdown]¿Qué se puede hacer con una enumeración `Color`?{
+~%33.33333%Recorrerla con `Color.entries`
+~%33.33333%Buscar una constante con `Color.valueOf("ROJO")`
+~%33.33333%Usarla en un `when` sin `else` si se cubren todos los casos
+~%-100%Añadirle nuevas constantes con `Color.add("NEGRO")`
+~%-100%Instanciarla con `Color()`
+}
+
+::enum-usos-apuntes::[markdown]Según los apuntes, ¿para qué son útiles las enumeraciones?{
+~%33.33333%Definir un conjunto fijo de constantes
+~%33.33333%Añadir propiedades y métodos a las constantes
+~%33.33333%Implementar interfaces en las constantes
+~%-100%Crear objetos con estado distinto en cada instancia
+~%-100%Heredar de varias clases a la vez
+}
+
+::enum-kw::[markdown]Escribe las dos palabras clave con las que se declara una enumeración (en minúsculas).{
+=enum class
+}
+
+::enum-prop-entries::[markdown]Escribe el nombre de la propiedad que devuelve la lista de constantes de una enum.{
+=entries
+}
+
+::enum-prop-name::[markdown]Escribe el nombre de la propiedad que devuelve el nombre de una constante como `String`.{
+=name
+}
+
+::enum-prop-ordinal::[markdown]Escribe el nombre de la propiedad que devuelve la posición de una constante en la enumeración.{
+=ordinal
+}
+
+::enum-vf-else::[markdown]En un `when` sobre una enumeración, usado como expresión y que cubre todas las constantes, no hace falta rama `else`.{T}
+
+::enum-vf-valueof::[markdown]`Color.valueOf("NEGRO")` devuelve `null` si no existe esa constante.{F
+####Lanza una excepción.}
+
+::enum-vf-ordinal::[markdown]El `ordinal` de la primera constante de una enum es 1.{F
+####Empieza en 0.}
+
+::enum-nombre-uppercase::[markdown]¿Qué imprime este código?
+```kotlin
+enum class Nivel \{ BAJO, MEDIO, ALTO \}
+fun main() \{
+    val n \= Nivel.ALTO
+    println("$n")
+\}
+```{
+=`ALTO`
+~`Nivel.ALTO`
+~`2`
+~`Nivel`
+####El `toString()` de una constante enum devuelve su nombre.
+}

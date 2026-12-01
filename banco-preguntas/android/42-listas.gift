@@ -1,0 +1,251 @@
+// Banco de preguntas: Listas en Kotlin (docs/Android/1-sobre-kotlin/42-listas.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::lst-solo-lectura::[markdown]¿Qué significa que una lista creada con `listOf()` sea de solo lectura?{
+=No se pueden añadir, quitar ni modificar sus elementos
+~No se pueden leer sus elementos
+~Solo se puede leer el primer elemento
+~Solo se puede añadir al final
+####Para poder modificarla hay que usar `mutableListOf()`.
+}
+
+::lst-code-add::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val l \= listOf(1, 2, 3)
+l.add(4)
+```{
+=No compila\: `List` no tiene función `add`
+~Compila y la lista pasa a tener 4 elementos
+~Compila y lanza una excepción
+~Compila, pero `add` devuelve `false`
+####Una lista de solo lectura no ofrece funciones de modificación.
+}
+
+::lst-code-mutable::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= mutableListOf(1, 2, 3, 4, 5)
+n[0] \= 10
+n.add(6)
+n.remove(3)
+n.removeAt(0)
+println(n)
+```{
+=[2, 4, 5, 6]
+~[10, 2, 4, 5, 6]
+~[2, 3, 4, 5, 6]
+~[4, 5, 6]
+####Paso a paso\: [10,2,3,4,5] -> [10,2,3,4,5,6] -> `remove(3)` elimina el elemento 3 -> [10,2,4,5,6] -> `removeAt(0)` elimina el de la posición 0 -> [2,4,5,6].
+}
+
+::lst-code-mapfilter::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= listOf(1, 2, 3, 4)
+println(n.map \{ it * it \}.filter \{ it % 2 \=\= 0 \})
+```{
+=[4, 16]
+~[1, 9]
+~[2, 4]
+~[1, 4, 9, 16]
+####`map` da [1, 4, 9, 16] y `filter` se queda con los pares\: [4, 16].
+}
+
+::lst-code-reduce::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= listOf(1, 2, 3, 4)
+println(n.reduce \{ acc, x -> acc * x \})
+```{
+=24
+~10
+~4
+~[1, 2, 6, 24]
+####`reduce` combina todos los elementos en un solo valor\: 1*2*3*4 \= 24.
+}
+
+::lst-code-sorted::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= listOf(3, 1, 2)
+println(n.sortedByDescending \{ it \})
+```{
+=[3, 2, 1]
+~[1, 2, 3]
+~[3, 1, 2]
+~[2, 1, 3]
+####`sortedByDescending` ordena de mayor a menor y devuelve una nueva lista.
+}
+
+::lst-code-groupby::[markdown]¿Qué imprime este código?
+```kotlin
+val g \= listOf(1, 2, 3, 4, 5).groupBy \{ if (it % 2 \=\= 0) "par" else "impar" \}
+println(g)
+```{
+=\{impar\=[1, 3, 5], par\=[2, 4]\}
+~\{par\=[2, 4], impar\=[1, 3, 5]\}
+~[[1, 3, 5], [2, 4]]
+~\{par\=2, impar\=3\}
+####`groupBy` devuelve un mapa de claves a listas; las claves aparecen en el orden en que se encuentran (el 1 es impar).
+}
+
+::lst-code-max-vacia::[markdown]¿Qué ocurre al ejecutar este código?
+```kotlin
+val vacia \= listOf<Int>()
+println(vacia.max())
+```{
+=Lanza una excepción, porque la lista está vacía
+~Imprime `null`
+~Imprime `0`
+~No compila
+####Con listas que pueden estar vacías es mejor usar `maxOrNull()`, que devuelve `null`.
+}
+
+::lst-code-distinct::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= listOf(1, 2, 2, 3, 3, 3)
+println(n.distinct().sum())
+```{
+=6
+~14
+~3
+~[1, 2, 3]
+####`distinct()` deja [1, 2, 3] y `sum()` los suma\: 6.
+}
+
+::lst-code-find::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= listOf(1, 2, 3)
+println(n.find \{ it > 5 \})
+```{
+=null
+~0
+~-1
+~Lanza una excepción
+####`find` devuelve el primer elemento que cumple la condición o `null` si ninguno la cumple.
+}
+
+::lst-code-allnone::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= listOf(2, 4, 6)
+println(n.all \{ it % 2 \=\= 0 \})
+println(n.none \{ it > 5 \})
+```{
+=`true` y después `false`
+~`true` y después `true`
+~`false` y después `true`
+~`false` y después `false`
+####Todos son pares (`all` es true), pero el 6 es mayor que 5, así que `none` es false.
+}
+
+::lst-code-extension::[markdown]¿Qué imprime este código?
+```kotlin
+fun List<Int>.duplicar()\: List<Int> \{
+    return this.map \{ it * 2 \}
+\}
+println(listOf(1, 2, 3).duplicar())
+```{
+=[2, 4, 6]
+~[1, 2, 3]
+~[1, 4, 9]
+~No compila\: no se pueden añadir funciones a `List`
+####Es una función de extensión que devuelve una nueva lista con cada elemento duplicado.
+}
+
+::lst-code-sumof::[markdown]¿Qué imprime este código?
+```kotlin
+println(listOf(1, 2, 3).sumOf \{ it * 2 \})
+```{
+=12
+~6
+~[2, 4, 6]
+~9
+####`sumOf` suma el valor que devuelve la lambda para cada elemento\: 2 + 4 + 6.
+}
+
+::lst-compose::[markdown]¿Por qué no es buena idea modificar con `add()` una `MutableList` normal que usa la interfaz de Compose?{
+=Porque Compose no detecta los cambios hechos dentro de la lista y la pantalla no se actualiza
+~Porque `add()` es muy lenta
+~Porque Compose solo admite arrays
+~Porque `add()` lanza una excepción en Compose
+####Hay que usar `mutableStateListOf()` o sustituir la lista por una nueva (`lista \= lista + elemento`).
+}
+
+::lst-map-devuelve::[markdown]¿Qué devuelve `map()` aplicada a una lista?{
+=Una nueva lista con el resultado de aplicar la función a cada elemento
+~La misma lista modificada
+~Un `Map` de claves y valores
+~Un único valor con la suma
+####No confundir la función `map()` con el tipo `Map`.
+}
+
+::lst-groupby-tipo::[markdown]¿Qué devuelve `groupBy()`?{
+=Un mapa de claves y listas de elementos
+~Una lista de listas sin claves
+~Un `Set` con los grupos
+~Un número con la cantidad de grupos
+}
+
+::lst-maxornull::[markdown]¿Cuándo es preferible `maxOrNull()` a `max()`?{
+=Cuando la lista puede estar vacía
+~Cuando la lista es muy grande
+~Cuando los elementos son textos
+~Cuando queremos el valor mínimo
+####`max()` lanza una excepción si la lista está vacía; `maxOrNull()` devuelve `null`.
+}
+
+::lst-m-nueva::[markdown]¿Cuáles de estas funciones devuelven una nueva lista sin modificar la original?{
+~%33.33333%`map()`
+~%33.33333%`filter()`
+~%33.33333%`sortedBy()`
+~%-100%`add()`
+~%-100%`removeAt()`
+####`add` y `removeAt` modifican una lista mutable.
+}
+
+::lst-m-pred::[markdown]¿Cuáles de estas funciones reciben una condición (predicado) y devuelven un booleano?{
+~%33.33333%`any \{ \}`
+~%33.33333%`all \{ \}`
+~%33.33333%`none \{ \}`
+~%-100%`sum()`
+~%-100%`distinct()`
+}
+
+::lst-m-crear::[markdown]¿Cuáles de estas funciones crean una lista?{
+~%50%`listOf()`
+~%50%`mutableListOf()`
+~%-100%`arrayOf()`
+~%-100%`mutableMapOf()`
+}
+
+::lst-m-compose::[markdown]¿Qué opciones son adecuadas para trabajar con listas en Compose según el apunte?{
+~%50%`mutableStateListOf()`
+~%50%Una lista de solo lectura que se sustituye por una nueva con `lista \= lista + elemento`
+~%-100%Una `MutableList` normal modificada con `add()`
+~%-100%Un array modificado con `add()`
+}
+
+::lst-sh-find::[markdown]Escribe el nombre de la función que devuelve el primer elemento de una lista que cumple una condición, o `null` si no hay ninguno (sin llaves).{
+=find
+=firstOrNull
+####El apunte presenta `find \{ \}`.
+}
+
+::lst-sh-mutable::[markdown]Escribe el nombre de la función para crear una lista que se pueda modificar.{
+=mutableListOf
+=mutableListOf()
+}
+
+::lst-sh-sum::[markdown]Escribe el nombre de la función que calcula la suma de los elementos de una lista numérica (sin paréntesis).{
+=sum
+=sum()
+}
+
+::lst-sh-maxornull::[markdown]Escribe el nombre de la versión segura de `max()` que devuelve `null` si la lista está vacía.{
+=maxOrNull
+=maxOrNull()
+}
+
+::lst-tf-sortedby::[markdown]`sortedBy()` ordena la lista original sin crear una nueva.{F
+####Devuelve una nueva lista ordenada.}
+
+::lst-tf-reduce::[markdown]`reduce()` combina los elementos de una lista en un solo valor.{T}
+
+::lst-tf-compose::[markdown]Compose detecta sin problema los cambios hechos dentro de una `MutableList` normal.{F
+####No los detecta; hay que usar `mutableStateListOf()` o listas de solo lectura que se sustituyen.}

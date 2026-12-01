@@ -1,0 +1,255 @@
+// Banco de preguntas: Null safety (docs/Android/1-sobre-kotlin/15-null-safety.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::nul-llamada-segura::[markdown]¿Qué muestra este código?
+```kotlin
+val nombre\: String? \= null
+println(nombre?.length)
+```{
+=`null`
+~`0`
+~Lanza una `NullPointerException`
+~Error de compilación
+####Con `?.`, si el receptor es `null` la expresión completa vale `null` sin lanzar excepción.
+}
+
+::nul-elvis::[markdown]¿Qué muestra este código?
+```kotlin
+val nombre\: String? \= null
+println(nombre?.length ?\: 0)
+```{
+=`0`
+~`null`
+~Lanza una `NullPointerException`
+~Error de compilación
+####El operador elvis `?\:` proporciona un valor por defecto cuando lo de la izquierda es `null`.
+}
+
+::nul-no-nulo-npe::[markdown]¿Qué ocurre al ejecutar este código?
+```kotlin
+val nombre\: String? \= null
+val longitud \= nombre!!.length
+println(longitud)
+```{
+=Lanza una `NullPointerException`
+~Muestra `null`
+~Muestra `0`
+~No compila
+####`!!` fuerza a tratar el valor como no nulo y falla si es `null`.
+}
+
+::nul-asignar-null::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val nombre\: String \= null
+```{
+=Error de compilación\: un tipo no nulo no admite `null`
+~Compila y `nombre` vale `null`
+~Compila pero lanza una excepción al ejecutar
+~Compila y `nombre` vale `""`
+####Para admitir `null` el tipo debe ser `String?`.
+}
+
+::nul-smart-cast::[markdown]¿Qué muestra este código?
+```kotlin
+fun imprimirLongitud(texto\: String?) \{
+    if (texto !\= null) \{
+        println(texto.length)
+    \} else \{
+        println("No hay texto")
+    \}
+\}
+imprimirLongitud("Kotlin")
+imprimirLongitud(null)
+```{
+=Dos líneas\: `6` y `No hay texto`
+~Dos líneas\: `6` y `null`
+~Error de compilación en `texto.length`
+~Lanza una `NullPointerException` en la segunda llamada
+####Dentro del `if`, el compilador hace un *smart cast* de `String?` a `String`.
+}
+
+::nul-let::[markdown]¿Qué muestra este código?
+```kotlin
+val a\: String? \= "Ana"
+val b\: String? \= null
+a?.let \{ println("A\: $\{it.length\}") \}
+b?.let \{ println("B\: $\{it.length\}") \}
+```{
+=Una sola línea\: `A\: 3`
+~Dos líneas\: `A\: 3` y `B\: null`
+~Dos líneas\: `A\: 3` y `B\: 0`
+~Lanza una `NullPointerException`
+####El bloque de `let` solo se ejecuta si el valor no es `null`.
+}
+
+::nul-ext-nulable::[markdown]¿Qué muestra este código?
+```kotlin
+fun String?.oLongitud()\: Int \{
+    return this?.length ?\: 0
+\}
+val nombre\: String? \= null
+println(nombre.oLongitud())
+```{
+=`0`
+~`null`
+~Lanza una `NullPointerException`
+~Error de compilación\: no se puede llamar a una función de extensión sobre `null`
+####La extensión está definida sobre `String?`, así que admite receptores nulos.
+}
+
+::nul-llamada-segura-ok::[markdown]¿Qué muestra este código?
+```kotlin
+val s\: String? \= "hola"
+println(s?.uppercase())
+```{
+=`HOLA`
+~`null`
+~`hola`
+~Error de compilación
+####Si el valor no es `null`, `?.` ejecuta la llamada con normalidad.
+}
+
+::nul-sin-smart-cast::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val texto\: String? \= "hola"
+println(texto.length)
+```{
+=Error de compilación\: `texto` puede ser `null` y no se ha comprobado
+~Compila y muestra `4`
+~Compila y muestra `null`
+~Compila pero lanza una excepción
+####Hay que usar `?.`, una comprobación con `if`, `let` o `!!`.
+}
+
+::nul-interrogante::[markdown]¿Qué indica el `?` en `val apellido\: String?`?{
+=Que la variable puede contener `null`
+~Que el valor es opcional pero nunca `null`
+~Que la variable es inmutable
+~Que el tipo se infiere
+####Es la marca de los tipos nulables.
+}
+
+::nul-elvis-def::[markdown]¿Para qué sirve el operador elvis `?\:`?{
+=Para dar un valor por defecto cuando una expresión es `null`
+~Para acceder a una propiedad de un objeto que puede ser `null`
+~Para forzar a que un valor no sea `null`
+~Para comparar dos referencias
+####`a ?\: b` devuelve `a` si no es `null` y `b` en caso contrario.
+}
+
+::nul-safe-def::[markdown]¿Qué hace el operador de llamada segura `?.`?{
+=Accede a una propiedad o método solo si el objeto no es `null`; si lo es, devuelve `null`
+~Lanza una excepción si el objeto es `null`
+~Convierte el objeto en no nulo
+~Sustituye el objeto `null` por un valor por defecto
+####No confundir con `?\:`, que aporta el valor por defecto.
+}
+
+::nul-bang-bang::[markdown]¿Por qué se recomienda evitar `!!`?{
+=Porque si el valor es `null` la app se cierra con una `NullPointerException`
+~Porque no compila en Android
+~Porque es más lento que `?.`
+~Porque convierte el valor en `String`
+####Es preferible `?.`, `?\:`, un `if` o `let`.
+}
+
+::nul-smart-cast-def::[markdown]¿Qué es un *smart cast*?{
+=Cuando el compilador trata una variable nulable como no nulable tras comprobar que no es `null`
+~Una conversión manual con `toString()`
+~Una función de la librería estándar
+~Un operador que convierte `null` en `0`
+####Se puede usar directamente `texto.length` dentro del `if (texto !\= null)`.
+}
+
+::nul-java-dif::[markdown]¿Qué diferencia hay con Java respecto a los nulos?{
+=En Java todos los tipos pueden ser `null`; en Kotlin hay que indicarlo con `?`
+~En Java los nulos no existen
+~En Kotlin todos los tipos pueden ser `null`
+~No hay ninguna diferencia
+####Kotlin distingue entre tipos nulables y no nulos para evitar errores de referencia nula.
+}
+
+::nul-let-uso::[markdown]¿Para qué se combina `?.` con `let`?{
+=Para ejecutar un bloque de código solo si el valor no es `null`
+~Para convertir un valor nulo en no nulo
+~Para declarar una variable nulable
+~Para lanzar una excepción si el valor es `null`
+####Dentro del bloque, `it` es el valor ya no nulo.
+}
+
+::nul-operadores::[markdown]¿Cuáles de estos son operadores de seguridad de nulos de Kotlin?{
+~%50%`?.`
+~%50%`?\:`
+~%-100%`??`
+~%-100%`?!`
+####`??` existe en otros lenguajes, pero en Kotlin el equivalente es el elvis `?\:`.
+}
+
+::nul-funciones-ornull::[markdown]¿Cuáles de estas funciones de la librería estándar están pensadas para trabajar con nulos?{
+~%50%`toIntOrNull()`
+~%50%`isNullOrBlank()`
+~%-100%`nullIfZero()`
+~%-100%`safeCall()`
+####También `firstOrNull()`, `orEmpty()` y `takeIf \{ \}`.
+}
+
+::nul-uso-seguro::[markdown]¿Qué formas son seguras de usar un valor nulable?{
+~%50%Comprobarlo con `if (x !\= null)`
+~%50%Usar `x?.let \{ ... \}`
+~%-100%Usar `x!!` siempre que se pueda
+~%-100%Declararlo como `val`
+####`val` no impide que el valor sea `null`.
+}
+
+::nul-evalua-null::[markdown]Con `val nombre\: String? \= null`, ¿cuáles de estas expresiones valen `null`?{
+~%50%`nombre?.length`
+~%50%`"hola".toIntOrNull()`
+~%-100%`nombre?.length ?\: 0`
+~%-100%`"25".toIntOrNull()`
+####El elvis aporta `0` y `"25"` sí es un número válido.
+}
+
+::nul-elvis-nombre::[markdown]Escribe el nombre con el que se conoce al operador `?\:`.{
+=elvis
+=operador elvis
+=operador de elvis
+####Lo de la izquierda se usa si no es `null`; si lo es, se usa lo de la derecha.
+}
+
+::nul-fn-let::[markdown]Escribe el nombre de la función que se combina con `?.` para ejecutar un bloque solo si un valor no es `null`.{
+=let
+####Ejemplo\: `nombre?.let \{ println(it) \}`.
+}
+
+::nul-npe::[markdown]Escribe el nombre de la excepción que provoca `!!` sobre un valor `null`.{
+=NullPointerException
+=java.lang.NullPointerException
+####Por eso se recomienda evitar `!!`.
+}
+
+::nul-op-seguro::[markdown]Escribe el operador de llamada segura (2 caracteres).{
+=?.
+####Devuelve `null` si el receptor es `null`.
+}
+
+::nul-string-null::[markdown]Una variable de tipo `String` (sin `?`) puede contener `null` en Kotlin.{F
+####Solo `String?` admite `null`.}
+
+::nul-bang-seguro::[markdown]El operador `!!` es la forma más segura de acceder a un valor nulable.{F
+####Es la menos segura\: lanza `NullPointerException` si el valor es `null`.}
+
+::nul-smart-tf::[markdown]Tras comprobar `if (texto !\= null)`, dentro del bloque podemos usar `texto` como `String` no nulo.{T
+####Es el *smart cast*.}
+
+::nul-elvis-int::[markdown]¿Qué muestra este código?
+```kotlin
+val cantidad\: Int? \= null
+val total \= cantidad ?\: -1
+println(total)
+```{
+=`-1`
+~`null`
+~`0`
+~Error de compilación
+####Como `cantidad` es `null`, el elvis devuelve el valor de la derecha.
+}

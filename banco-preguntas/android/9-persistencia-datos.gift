@@ -1,0 +1,267 @@
+// Banco de preguntas: Persistencia de datos (docs/Android/9-persistencia-datos.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::per-room::[markdown]¿Qué es Room?{
+=Una biblioteca de Jetpack que ofrece una capa de abstracción sobre SQLite
+~Un servicio de almacenamiento en la nube de Google
+~Un sustituto de Retrofit
+~Una librería para guardar preferencias clave-valor
+}
+
+::per-componentes::[markdown]¿Cuáles son los tres componentes principales de Room?{
+~%33.33333%Database
+~%33.33333%Entity
+~%33.33333%DAO
+~%-100%Repository
+~%-100%ViewModel
+}
+
+::per-entity::[markdown]¿Qué representa una clase anotada con `@Entity`?{
+=Una tabla de la base de datos
+~Una consulta SQL
+~La base de datos completa
+~Una operación de acceso a datos
+}
+
+::per-dao::[markdown]¿Para qué sirve un DAO?{
+=Para definir las operaciones de acceso a la base de datos (insertar, consultar, actualizar, eliminar)
+~Para definir las tablas y columnas
+~Para crear la instancia de la base de datos
+~Para mostrar los datos en pantalla
+}
+
+::per-ksp::[markdown]¿Qué es KSP en el contexto de Room?{
+=Una herramienta que analiza las anotaciones y genera en compilación el código de acceso a la base de datos
+~Un plugin que cifra la base de datos
+~Un convertidor JSON
+~Una librería de preferencias
+}
+
+::per-codigo-entity::[markdown]¿Qué significa `autoGenerate \= true` en este código?
+```kotlin
+@Entity(tableName \= "users")
+data class User(
+    @PrimaryKey(autoGenerate \= true) val id\: Int \= 0,
+    val name\: String,
+    val email\: String
+)
+```{
+=Room asigna automáticamente un identificador único a cada fila nueva; el valor 0 significa "sin asignar"
+~El id se calcula a partir del nombre
+~Room borra las filas duplicadas
+~El id debe indicarse siempre al crear el usuario
+}
+
+::per-codigo-fk::[markdown]En este código, ¿qué ocurre al borrar una empresa?
+```kotlin
+@Entity(
+    tableName \= "users",
+    foreignKeys \= [
+        ForeignKey(
+            entity \= Company\:\:class,
+            parentColumns \= ["id"],
+            childColumns \= ["company_id"],
+            onDelete \= ForeignKey.CASCADE
+        )
+    ]
+)
+```{
+=Se borran también sus usuarios
+~No se puede borrar la empresa
+~Los usuarios quedan con `company_id` a null
+~Los usuarios se conservan sin cambios
+}
+
+::per-codigo-dao::[markdown]¿Qué tipo de función es `getUsers()` y por qué no es `suspend`?
+```kotlin
+@Dao
+interface UserDao \{
+    @Query("SELECT * FROM users")
+    fun getUsers()\: Flow<List<User>>
+
+    @Insert
+    suspend fun insertUser(user\: User)
+\}
+```{
+=Devuelve un `Flow` que emite una nueva lista automáticamente cada vez que cambia la tabla, así que no necesita ser `suspend`
+~Es bloqueante y se ejecuta en el hilo principal
+~Es una función normal porque `@Query` no admite `suspend`
+~Se ejecuta solo una vez y devuelve la lista
+}
+
+::per-codigo-query::[markdown]¿Qué hace esta consulta?
+```kotlin
+@Query("SELECT * FROM users WHERE id \= \:id")
+fun getUser(id\: Int)\: Flow<User?>
+```{
+=Devuelve el usuario con el id indicado como parámetro, o null si no existe, y se actualiza si cambia
+~Devuelve todos los usuarios
+~Elimina el usuario con ese id
+~Inserta un usuario con ese id
+####Los parámetros se usan en el SQL precedidos de `\:`.
+}
+
+::per-onconflict::[markdown]¿Qué efecto tiene `@Insert(onConflict \= OnConflictStrategy.REPLACE)`?{
+=Sustituye la fila si ya existe una con la misma clave primaria
+~Ignora la inserción
+~Lanza siempre una excepción
+~Borra toda la tabla
+}
+
+::per-database::[markdown]¿Qué requisitos tiene la clase `@Database`?{
+=Debe ser abstracta, extender de `RoomDatabase` y tener una función abstracta que devuelva cada DAO
+~Debe ser una `data class`
+~Debe ser un `object`
+~Debe implementar `UserDao`
+}
+
+::per-codigo-db::[markdown]¿Qué falta o es incorrecto en esta base de datos?
+```kotlin
+@Database(entities \= [User\:\:class], version \= 1)
+class AppDatabase \: RoomDatabase() \{
+    abstract fun userDao()\: UserDao
+\}
+```{
+=La clase debe ser `abstract`
+~`version` no puede ser 1
+~Falta la anotación `@Entity`
+~`userDao()` debe ser `suspend`
+}
+
+::per-version::[markdown]Se añade una columna a una entidad y no se cambia `version`. ¿Qué ocurre al abrir una base de datos antigua?{
+=La app se cierra
+~Room actualiza el esquema automáticamente conservando los datos
+~Se ignora la columna nueva
+~Se crea una segunda base de datos
+}
+
+::per-destructive::[markdown]¿Qué hace `fallbackToDestructiveMigration(dropAllTables \= true)`?{
+=Si cambia la versión sin migraciones, borra todos los datos y recrea la base de datos
+~Conserva los datos aplicando una migración automática
+~Impide cambiar la versión
+~Exporta el esquema a JSON
+####Es cómodo en desarrollo, pero en una app publicada hay que escribir migraciones.
+}
+
+::per-codigo-ctx::[markdown]¿Por qué `AppContainer(this)` en `MyApplication` recibe `this`?
+```kotlin
+class MyApplication \: Application() \{
+    val appContainer by lazy \{ AppContainer(this) \}
+\}
+```{
+=Porque `this` es el contexto de la aplicación, que vive tanto como la propia app y es adecuado para crear la base de datos
+~Porque `this` es la `Activity` principal
+~Porque `lazy` lo exige
+~Porque así se evita declarar la `Application` en el manifiesto
+}
+
+::per-lateinit::[markdown]¿Qué diferencia hay entre `lateinit var` y `by lazy`?{
+=`lateinit` se usa con `var` y la inicializamos nosotros; `lazy` se usa con `val` y se inicializa sola al acceder por primera vez
+~Ninguna, son equivalentes
+~`lazy` se usa con `var` y `lateinit` con `val`
+~`lateinit` se inicializa automáticamente al acceder
+}
+
+::per-codigo-statein::[markdown]¿Qué hace `stateIn` en este ViewModel?
+```kotlin
+val users\: StateFlow<List<User>> \= userRepository.getUsers()
+    .stateIn(
+        scope \= viewModelScope,
+        started \= SharingStarted.WhileSubscribed(5_000),
+        initialValue \= emptyList()
+    )
+```{
+=Convierte el `Flow` de Room en un `StateFlow` que empieza con una lista vacía y se actualiza con cada cambio
+~Inserta una lista vacía en la base de datos
+~Convierte el `StateFlow` en `LiveData`
+~Lanza la consulta una sola vez
+}
+
+::per-whilesubscribed::[markdown]¿Para qué sirven los 5 segundos de `WhileSubscribed(5_000)`?{
+=Para evitar reiniciar la consulta en un giro de pantalla, cuando la UI deja de observar un instante
+~Para esperar 5 segundos antes de mostrar los datos
+~Para limitar a 5 usuarios
+~Para cancelar la corrutina en 5 segundos siempre
+}
+
+::per-hilo::[markdown]¿Cómo se ejecutan las escrituras de Room si el DAO usa funciones `suspend`?{
+=Se llaman dentro de `viewModelScope.launch` y Room las ejecuta en un hilo de fondo
+~Se deben envolver siempre en `runBlocking`
+~Se ejecutan en el hilo principal
+~Solo se pueden usar desde la `Activity`
+}
+
+::per-inspector::[markdown]¿Qué herramienta de Android Studio permite ver y consultar el contenido de las tablas Room de una app en ejecución?{
+=Database Inspector (App Inspection)
+~Logcat
+~Layout Inspector
+~Profiler de CPU
+}
+
+::per-datastore::[markdown]¿Qué es DataStore?{
+=Una biblioteca de Jetpack para guardar preferencias, que reemplaza a SharedPreferences
+~Una base de datos relacional
+~Un convertidor JSON
+~Un caché de imágenes
+}
+
+::per-ds-tipos::[markdown]¿Cuáles son las implementaciones de DataStore?{
+~%50%Preferences DataStore
+~%50%Proto DataStore
+~%-100%SQL DataStore
+~%-100%Room DataStore
+}
+
+::per-ds-proto::[markdown]¿Qué caracteriza a Proto DataStore?{
+=Guarda datos más complejos en mensajes protobuf y requiere un esquema definido
+~Guarda solo pares clave-valor sin esquema
+~Usa SQLite
+~Solo funciona con `String`
+}
+
+::per-codigo-ds::[markdown]¿Qué hace `writeUserPreferences` en este código?
+```kotlin
+suspend fun writeUserPreferences(userName\: String, userAge\: Int) \{
+    dataStore.edit \{ preferences ->
+        preferences[USER_NAME_KEY] \= userName
+        preferences[USER_AGE_KEY] \= userAge
+    \}
+\}
+```{
+=Guarda el nombre y la edad en DataStore de forma asíncrona
+~Lee las preferencias y las devuelve
+~Guarda los datos en Room
+~Borra las preferencias
+}
+
+::per-codigo-catch::[markdown]¿Qué consigue este `catch`?
+```kotlin
+dataStore.data
+    .catch \{ exception ->
+        if (exception is IOException) \{
+            emit(emptyPreferences())
+        \} else \{
+            throw exception
+        \}
+    \}
+```{
+=Si hay un `IOException` al leer el archivo, emite preferencias vacías para evitar que la app se cierre; el resto de errores se relanzan
+~Reintenta la lectura indefinidamente
+~Captura todas las excepciones y las ignora
+~Borra el archivo de preferencias
+}
+
+::per-room-flow::[markdown]Una consulta `@Query` que devuelve `Flow` emite una nueva lista cada vez que cambian los datos de la tabla.{T}
+
+::per-ds-complejos::[markdown]Preferences DataStore permite guardar conjuntos de datos complejos.{F
+####Solo admite tipos primitivos y `String`; para datos complejos se usaría Proto DataStore o Room.}
+
+::per-sh-dao::[markdown]¿Qué anotación (con @) se pone a la interfaz que define las operaciones de acceso a la base de datos?{
+=@Dao
+=Dao
+}
+
+::per-sh-clave::[markdown]Escribe la función (sin paréntesis) que crea la clave de una preferencia de tipo `String` en DataStore.{
+=stringPreferencesKey
+=stringPreferencesKey()
+}

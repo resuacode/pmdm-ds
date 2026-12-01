@@ -1,0 +1,231 @@
+// Banco de preguntas: Scope functions (docs/Android/1-sobre-kotlin/31-scope-functions.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::sf-let-ref::[markdown]En `let`, ¿cómo se accede al objeto sobre el que se ejecuta el bloque?{
+=Con `it`
+~Con `this`
+~Con `self`
+~Solo con el nombre de la variable original
+####`let` y `also` usan `it`; `run`, `with` y `apply` usan `this`.
+}
+
+::sf-run-ref::[markdown]En `run`, ¿cómo se accede a las propiedades del objeto dentro del bloque?{
+=Directamente, porque el objeto es `this`
+~Con `it`
+~Con `object`
+~Hace falta pasar el objeto como parámetro del bloque
+####Por eso en `run` escribimos `nombre` y no `it.nombre`.
+}
+
+::sf-apply-ret::[markdown]¿Qué devuelve `apply`?{
+=El propio objeto sobre el que se llama
+~El resultado de la última expresión del bloque
+~Siempre `Unit`
+~Siempre `null`
+####`apply` y `also` devuelven el objeto; `let`, `run` y `with` devuelven el resultado del bloque.
+}
+
+::sf-also-ret::[markdown]¿Qué diferencia hay entre `also` y `apply`?{
+=`also` accede al objeto con `it` y `apply` con `this`; los dos devuelven el propio objeto
+~`also` devuelve el resultado del bloque y `apply` el objeto
+~`also` accede con `this` y `apply` con `it`
+~No hay ninguna diferencia
+####Ambos devuelven el objeto; lo único que cambia es la forma de referirse a él dentro del bloque.
+}
+
+::sf-with-sint::[markdown]¿Cuál es la sintaxis correcta de `with`?{
+=`with(persona) \{ ... \}`
+~`persona.with \{ ... \}`
+~`persona?.with \{ ... \}`
+~`with \{ persona -> ... \}`
+####`with` no se llama sobre el objeto, sino que lo recibe como argumento.
+}
+
+::sf-let-code::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= "kotlin".let \{ it.length + 1 \}
+println(n)
+```{
+=7
+~6
+~kotlin
+~kotlin1
+####`let` devuelve el resultado de la última expresión\: `"kotlin".length` vale 6 y al sumarle 1 da 7.
+}
+
+::sf-apply-code::[markdown]¿Qué imprime este código?
+```kotlin
+val s \= StringBuilder("Hola").apply \{ append(" mundo") \}
+println(s)
+```{
+=Hola mundo
+~mundo
+~Hola
+~kotlin.Unit
+####`apply` devuelve el propio objeto, ya modificado por el bloque.
+}
+
+::sf-also-code::[markdown]¿Qué se imprime al ejecutar este código?
+```kotlin
+val x \= 5.also \{ println("Valor\: $it") \}.plus(1)
+println(x)
+```{
+=Primero `Valor\: 5` y después `6`
+~Solo `6`
+~Primero `Valor\: 6` y después `6`
+~Primero `6` y después `Valor\: 5`
+####`also` ejecuta el bloque y devuelve el propio objeto (5), al que luego se le suma 1.
+}
+
+::sf-let-null::[markdown]¿Qué imprime este código?
+```kotlin
+val nombre\: String? \= null
+val r \= nombre?.let \{ it.length \}
+println(r)
+```{
+=null
+~0
+~Lanza una excepción
+~No compila
+####Con `?.` el bloque de `let` no se ejecuta si el valor es `null`, y toda la expresión vale `null`.
+}
+
+::sf-with-code::[markdown]¿Qué imprime este código?
+```kotlin
+val lista \= mutableListOf(1, 2)
+val r \= with(lista) \{
+    add(3)
+    size
+\}
+println(r)
+```{
+=3
+~true
+~2
+~kotlin.Unit
+####`with` devuelve la última expresión del bloque (`size`), que tras añadir el 3 vale 3, no el resultado de `add`.
+}
+
+::sf-apply-persona::[markdown]Dada una clase `Persona(var nombre\: String, var edad\: Int)`, ¿qué imprime este código?
+```kotlin
+val p \= Persona("Ana", 20)
+val r \= p.apply \{ edad +\= 1 \}
+println(r.edad)
+```{
+=21
+~20
+~1
+~No compila, porque `r` sería `Unit`
+####`apply` devuelve el propio objeto `p`, que ya tiene la edad modificada.
+}
+
+::sf-run-unit::[markdown]Dada una clase `Persona(var nombre\: String, var edad\: Int)`, ¿qué imprime este código?
+```kotlin
+val p \= Persona("Ana", 20)
+val r \= p.run \{ edad +\= 1 \}
+println(r)
+```{
+=kotlin.Unit
+~21
+~Persona(nombre\=Ana, edad\=21)
+~null
+####`run` devuelve el resultado del bloque; como la última sentencia es una asignación, el resultado es `Unit`. Si queremos el objeto, hay que usar `apply`.
+}
+
+::sf-with-nullsafe::[markdown]¿Por qué no compila `persona?.with \{ println(nombre) \}`?{
+=Porque `with` no es una función que se llame sobre el objeto, sino que lo recibe como argumento
+~Porque `with` solo funciona con listas
+~Porque dentro de `with` no se puede usar `println`
+~Porque `?.` solo se puede usar con `let`
+####La documentación indica que `with` no se puede combinar con `?.`\: se usa con objetos no nulos.
+}
+
+::sf-uso-init::[markdown]¿Qué scope function se usa habitualmente para configurar un objeto justo después de crearlo, como en `Persona().____ \{ nombre \= "Ana" \}`?{
+=`apply`
+~`let`
+~`also`
+~`with`
+####`apply` asigna propiedades usando `this` y devuelve el objeto ya configurado.
+}
+
+::sf-uso-let::[markdown]¿Cuál es el uso más habitual de `let`?{
+=Combinada con `?.` para ejecutar código solo si un valor no es nulo
+~Configurar un objeto al crearlo
+~Agrupar llamadas sobre un objeto no nulo
+~Medir el tiempo de ejecución
+####Ejemplo\: `persona?.let \{ println(it.nombre) \}`.
+}
+
+::sf-takeif::[markdown]Si `numero \= -3`, ¿qué devuelve `numero.takeIf \{ it > 0 \}`?{
+=`null`
+~`-3`
+~`false`
+~`0`
+####`takeIf` devuelve el propio valor si cumple la condición y `null` si no la cumple.
+}
+
+::sf-it::[markdown]¿Cuáles de estas scope functions se refieren al objeto con `it`?{
+~%50%`let`
+~%50%`also`
+~%-100%`run`
+~%-100%`apply`
+~%-100%`with`
+####Las otras tres usan `this`.
+}
+
+::sf-devuelve-bloque::[markdown]¿Cuáles de estas scope functions devuelven el resultado de la última expresión del bloque?{
+~%33.33333%`let`
+~%33.33333%`run`
+~%33.33333%`with`
+~%-100%`apply`
+~%-100%`also`
+####`apply` y `also` devuelven el propio objeto.
+}
+
+::sf-lista::[markdown]¿Cuáles de los siguientes nombres son scope functions de Kotlin?{
+~%33.33333%`let`
+~%33.33333%`apply`
+~%33.33333%`also`
+~%-100%`repeat`
+~%-100%`map`
+####Las cinco son `let`, `run`, `with`, `apply` y `also`.
+}
+
+::sf-nullsafe::[markdown]¿Cuáles de estas funciones se pueden llamar sobre un valor nulable con `?.`?{
+~%25%`let`
+~%25%`run`
+~%25%`apply`
+~%25%`also`
+~%-100%`with`
+####`with` recibe el objeto como argumento y no se puede combinar con `?.`.
+}
+
+::sf-sh-also::[markdown]Escribe el nombre de la scope function que devuelve el propio objeto y accede a él con `it`.{
+=also
+####Se suele usar para acciones secundarias como mostrar un log.
+}
+
+::sf-sh-it::[markdown]Dentro de un bloque `let`, ¿con qué palabra se accede al objeto?{
+=it
+}
+
+::sf-sh-op::[markdown]Escribe el operador que se combina con `let` para ejecutar el bloque solo si el valor no es nulo (2 caracteres).{
+=?.
+####Se usa así\: `valor?.let \{ ... \}`.
+}
+
+::sf-sh-with::[markdown]Escribe el nombre de la scope function que recibe el objeto como argumento en lugar de llamarse sobre él.{
+=with
+=with()
+}
+
+::sf-tf-with::[markdown]`with` se puede combinar con `?.` para ejecutarse solo si el objeto no es nulo.{F
+####No se puede combinar con `?.`\: se usa con objetos no nulos.}
+
+::sf-tf-apply::[markdown]`apply` devuelve el resultado de la última expresión del bloque.{F
+####Devuelve el propio objeto.}
+
+::sf-tf-also::[markdown]`also` es adecuada para acciones secundarias, como escribir un log, sin modificar el objeto.{T
+####Es su uso típico según el resumen del apunte.}
+
+::sf-tf-run::[markdown]`run` accede al objeto con `this` y devuelve el resultado de la última expresión del bloque.{T}

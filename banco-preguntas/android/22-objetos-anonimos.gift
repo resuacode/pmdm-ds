@@ -1,0 +1,249 @@
+// Banco de preguntas: Objetos anónimos y object (docs/Android/1-sobre-kotlin/22-objetos-anonimos.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::obj-tres-usos::[markdown]¿Cuáles son los tres usos de la palabra clave `object` en Kotlin?{
+=Objeto anónimo, singleton (declaración de objeto) y companion object
+~Clase abstracta, interfaz y enum
+~Objeto anónimo, clase sellada y data class
+~Singleton, constructor secundario y companion object
+####Conviene no confundirlos\: expresión de objeto, declaración de objeto y companion object.
+}
+
+::obj-anonimo-def::[markdown]¿Qué es un objeto anónimo (expresión de objeto)?{
+=Una instancia de una clase sin nombre, definida en el mismo lugar en que se crea
+~Una clase con una única instancia accesible globalmente
+~Un objeto cuyas propiedades no tienen nombre
+~Un miembro estático de una clase
+}
+
+::obj-anonimo-salida::[markdown]¿Qué imprime este código?
+```kotlin
+fun main() \{
+    val persona \= object \{
+        val nombre \= "Juan"
+        val edad \= 25
+    \}
+    println("$\{persona.nombre\} tiene $\{persona.edad\}")
+\}
+```{
+=`Juan tiene 25`
+~`persona tiene 25`
+~Error de compilación\: un objeto anónimo no puede tener propiedades
+~`object tiene object`
+####Se accede a las propiedades con la notación de punto.
+}
+
+::obj-interfaz-anonima::[markdown]¿Qué imprime este código?
+```kotlin
+interface Saludable \{
+    fun saludar()
+\}
+fun main() \{
+    val persona \= object \: Saludable \{
+        override fun saludar() \{
+            println("Hola, soy una persona saludable!")
+        \}
+    \}
+    persona.saludar()
+\}
+```{
+=`Hola, soy una persona saludable!`
+~No imprime nada
+~Error de compilación\: no se puede instanciar una interfaz
+~Error de compilación\: falta darle un nombre al objeto
+####El objeto anónimo implementa la interfaz y su método se llama con normalidad.
+}
+
+::obj-uso-habitual::[markdown]¿Cuál es el uso más habitual de los objetos anónimos?{
+=Implementar una interfaz o extender una clase abstracta sin crear una clase con nombre
+~Crear un único objeto global para toda la aplicación
+~Declarar constantes de compilación
+~Sustituir a las data classes
+}
+
+::obj-fun-interface::[markdown]¿Qué permite la declaración `fun interface Saludable \{ fun saludar() \}`?{
+=Crear una instancia pasando una lambda, por ejemplo `Saludable \{ println("Hola") \}`
+~Declarar una interfaz con varios métodos abstractos
+~Convertir la interfaz en un singleton
+~Evitar que la interfaz tenga métodos
+####Solo es válida si la interfaz tiene un único método abstracto.
+}
+
+::obj-fun-interface-salida::[markdown]¿Qué imprime este código?
+```kotlin
+fun interface Saludable \{
+    fun saludar()
+\}
+fun main() \{
+    val s \= Saludable \{ println("Hola") \}
+    s.saludar()
+\}
+```{
+=`Hola`
+~Nada, porque la lambda no se ejecuta nunca
+~Error de compilación\: falta `object \:`
+~`Saludable`
+####Con una `fun interface`, la lambda se convierte en la implementación del único método abstracto.
+}
+
+::obj-singleton::[markdown]¿Qué crea el siguiente código?
+```kotlin
+object Configuracion \{
+    val servidor \= "localhost"
+    val puerto \= 8080
+\}
+```{
+=Un singleton llamado `Configuracion`
+~Un objeto anónimo
+~Una clase que hay que instanciar con `Configuracion()`
+~Un companion object
+####Al llevar nombre es una declaración de objeto\: Kotlin crea automáticamente la única instancia.
+}
+
+::obj-singleton-acceso::[markdown]Dado `object Configuracion \{ val puerto \= 8080 \}`, ¿cómo se accede al puerto?{
+=`Configuracion.puerto`
+~`Configuracion().puerto`
+~`new Configuracion().puerto`
+~`Configuracion.getInstance().puerto`
+####Se accede directamente por el nombre, sin constructor.
+}
+
+::obj-singleton-cuando::[markdown]¿Cuándo crea Kotlin la instancia de una declaración de objeto?{
+=La primera vez que se accede a ella
+~Al compilar el programa, siempre
+~Cada vez que se accede a ella
+~Solo cuando se llama a su constructor
+}
+
+::obj-singleton-instancias::[markdown]¿Qué imprime este código?
+```kotlin
+object Contador \{
+    var valor \= 0
+\}
+fun main() \{
+    Contador.valor++
+    Contador.valor++
+    println(Contador.valor)
+\}
+```{
+=`2`
+~`1`
+~`0`
+~Error de compilación
+####Solo hay una instancia de `Contador`, por lo que los dos incrementos se acumulan.
+}
+
+::obj-anonimo-instancias::[markdown]Si un objeto anónimo está dentro de una función que se llama dos veces, ¿cuántas instancias se crean?{
+=Una nueva cada vez que se evalúa la expresión (dos)
+~Solo una, porque es un singleton
+~Ninguna hasta que se le dé nombre
+~Depende del compilador, pero nunca más de una
+####El resumen del apunte lo indica\: se crea una nueva instancia cada vez que se evalúa.
+}
+
+::obj-singleton-critica::[markdown]¿Por qué hay que usar el patrón Singleton con cuidado?{
+=Es un estado global que dificulta las pruebas y acopla el código
+~Porque consume demasiada memoria
+~Porque Kotlin no permite singletons en Android
+~Porque solo puede tener constantes
+####En Android se prefiere inyectar las dependencias.
+}
+
+::obj-static::[markdown]¿Cómo se declaran en Kotlin los miembros que pertenecen a la clase y no a cada instancia (equivalentes a `static` de Java)?{
+=Dentro de un `companion object`
+~Con la palabra clave `static`
+~Con la palabra clave `shared`
+~Dentro de un bloque `init`
+####Kotlin no tiene la palabra clave `static`.
+}
+
+::obj-companion-salida::[markdown]¿Qué imprime este código?
+```kotlin
+class Usuario(val nombre\: String) \{
+    companion object \{
+        const val EDAD_MINIMA \= 18
+        fun invitado()\: Usuario \= Usuario("Invitado")
+    \}
+\}
+fun main() \{
+    println(Usuario.EDAD_MINIMA)
+    println(Usuario.invitado().nombre)
+\}
+```{
+=`18` y `Invitado`, en líneas distintas
+~Error de compilación\: hay que crear antes una instancia de `Usuario`
+~`EDAD_MINIMA` e `invitado`
+~Solo `18`
+####Los miembros del companion object se usan a través del nombre de la clase.
+}
+
+::obj-companion-android::[markdown]¿Para qué se mencionan los companion objects en el contexto de Android?{
+=Por ejemplo, para definir la factory de un ViewModel o la instancia única de una base de datos de Room
+~Para declarar las pantallas de la app
+~Para lanzar corrutinas
+~Para sustituir al `AndroidManifest.xml`
+}
+
+::obj-resumen-objetos::[markdown]¿Qué afirmaciones sobre `object` son correctas?{
+~%33.33333%`object \{ ... \}` crea un objeto anónimo
+~%33.33333%`object Nombre \{ ... \}` declara un singleton
+~%33.33333%`companion object \{ ... \}` define miembros "estáticos" de una clase
+~%-100%`object Nombre \{ ... \}` crea un nuevo objeto cada vez que se usa
+~%-100%Un `companion object` solo puede declararse fuera de una clase
+}
+
+::obj-anonimo-puede::[markdown]¿Qué se puede hacer con una expresión de objeto?{
+~%33.33333%Implementar una interfaz
+~%33.33333%Extender una clase abstracta
+~%33.33333%Definir propiedades propias
+~%-100%Declarar un singleton global
+~%-100%Darle un nombre de clase para reutilizarla en otros ficheros
+}
+
+::obj-usos-singleton::[markdown]¿Cuáles son usos comunes del patrón Singleton citados en los apuntes?{
+~%33.33333%Objetos de configuración
+~%33.33333%Conexiones a bases de datos
+~%33.33333%Puntos de acceso a servicios globales
+~%-100%Representar pantallas de una app
+~%-100%Crear listas inmutables
+}
+
+::obj-singleton-garantiza::[markdown]El patrón Singleton garantiza...{
+~%50%que la clase tiene una única instancia
+~%50%un punto de acceso global a esa instancia
+~%-100%que la clase no puede tener métodos
+~%-100%que se pueden crear varias instancias con distintos parámetros
+}
+
+::obj-companion-kw::[markdown]Escribe las dos palabras que se usan para declarar los miembros estáticos de una clase en Kotlin (en minúsculas).{
+=companion object
+####Kotlin no tiene `static`.
+}
+
+::obj-pattern::[markdown]¿Cómo se llama el patrón de diseño que garantiza una única instancia de una clase? (una palabra){
+=singleton
+=Singleton
+}
+
+::obj-const-kw::[markdown]En el companion object de ejemplo, `EDAD_MINIMA` se declara con `___ val`. Escribe la palabra que falta (constante en tiempo de compilación).{
+=const
+####`const val EDAD_MINIMA \= 18`.
+}
+
+::obj-vf-nombre::[markdown]Si escribimos `object` seguido de un nombre, ya no creamos un objeto anónimo, sino un singleton.{T}
+
+::obj-vf-static::[markdown]Kotlin tiene la palabra clave `static`, como Java.{F
+####Se usa `companion object`.}
+
+::obj-vf-constructor::[markdown]A un singleton declarado con `object` se accede creando antes una instancia con su constructor.{F
+####Se accede directamente por su nombre.}
+
+::obj-singleton-duda::[markdown]¿Cuál de estas situaciones requiere una declaración de objeto (singleton) y no un objeto anónimo?{
+=Necesitar un único objeto de configuración con nombre accesible desde toda la app
+~Implementar una interfaz una sola vez en un punto concreto
+~Crear un objeto puntual con un par de propiedades
+~Pasar un callback de un solo uso a una función
+####El singleton tiene nombre y una única instancia global; el objeto anónimo es puntual.
+}
+
+::obj-vf-anonimo-interfaz::[markdown]Un objeto anónimo puede implementar una interfaz sin definir una clase con nombre.{T}

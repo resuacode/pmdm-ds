@@ -87,6 +87,9 @@ function preprocessMdx(source, filePath) {
   // Frontmatter YAML
   text = text.replace(/^---\n[\s\S]*?\n---\n/, '');
 
+  // Test de autoevaluación interactivo (no tiene sentido en el PDF)
+  text = text.replace(/^##\s+Test de autoevaluaci[oó]n\s*\n+\s*<Quiz\b[^>]*\/>\s*$/gm, '');
+
   // import / export
   text = text.replace(/^\s*import\s.+;?\s*$/gm, '');
   text = text.replace(/^\s*export\s.+;?\s*$/gm, '');

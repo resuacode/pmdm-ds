@@ -1,0 +1,252 @@
+// Banco de preguntas: Listas y cuadrículas (docs/Android/2-jetpack-compose/23-listas-cuadriculas.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::li-lazy::[markdown]¿Qué componente se usa para mostrar una lista vertical larga de forma eficiente?{
+=`LazyColumn`
+~`ScrollColumn`
+~`ListView`
+~`VerticalList`
+####Carga de forma perezosa los elementos a medida que el usuario hace scroll.
+}
+
+::li-lazyrow::[markdown]¿Qué componente muestra una lista horizontal con carga perezosa?{
+=`LazyRow`
+~`HorizontalLazyList`
+~`LazyColumn`
+~`RowList`
+}
+
+::li-diferencia::[markdown]¿Qué diferencia principal hay entre `LazyColumn` y `Column`?{
+=`LazyColumn` solo renderiza los elementos visibles (y cercanos), mientras que `Column` renderiza todos de inmediato
+~`Column` solo renderiza los elementos visibles
+~`LazyColumn` no permite scroll
+~No hay diferencia de rendimiento, solo de nombre
+####Por eso `LazyColumn` es más eficiente con listas grandes o infinitas.
+}
+
+::li-items-codigo::[markdown]¿Qué muestra este composable?
+```kotlin
+LazyColumn \{
+    items(100) \{ index ->
+        Text(text \= "Elemento $index")
+    \}
+\}
+```{
+=Una lista vertical con 100 textos, "Elemento 0" a "Elemento 99"
+~Una lista horizontal con 100 textos
+~Una lista con un único texto "Elemento 100"
+~Una lista con 99 textos, de "Elemento 1" a "Elemento 99"
+####`items(n)` genera n elementos con índices de 0 a n-1.
+}
+
+::li-coleccion::[markdown]¿Qué hace este código?
+```kotlin
+LazyColumn(modifier \= modifier) \{
+    items(tareas, key \= \{ tarea -> tarea.id \}) \{ tarea ->
+        Text(text \= tarea.titulo)
+    \}
+\}
+```{
+=Muestra un texto por cada tarea de la lista, usando su `id` como identificador único
+~Muestra solo la tarea cuyo `id` sea la clave
+~Ordena las tareas por `id`
+~Elimina las tareas con `id` repetido
+####El parámetro `key` ayuda a Compose a saber qué elemento es cada uno.
+}
+
+::li-key::[markdown]¿Para qué sirve el parámetro `key` de `items()`?{
+=Para dar un identificador único a cada elemento, útil si se pueden añadir, borrar o reordenar
+~Para cifrar los datos de la lista
+~Para indicar cuántas columnas tiene la lista
+~Es obligatorio, sin él no compila
+####No es obligatorio, pero es muy recomendable.
+}
+
+::li-import::[markdown]Android Studio marca en rojo `items(tareas)`. ¿Cuál es la solución habitual?{
+=Importar `androidx.compose.foundation.lazy.items`
+~Cambiar `LazyColumn` por `Column`
+~Añadir `@Preview` a la función
+~Convertir la lista en un `Array`
+####Esa es la versión de `items` que acepta una lista.
+}
+
+::li-item::[markdown]En una `LazyColumn`, ¿cómo se añade un único elemento, por ejemplo una cabecera, antes de una lista?{
+=Con `item \{ ... \}`
+~Con `header \{ ... \}`
+~Con `single \{ ... \}`
+~Con `items(1) \{ ... \}` es la única forma posible
+####Se pueden mezclar `item \{ \}` e `items()` en el mismo bloque.
+}
+
+::li-scroll-inf::[markdown]¿Qué es el scroll infinito?{
+=Cargar más elementos cuando el usuario llega al final de la lista
+~Hacer que la lista se repita en bucle
+~Impedir que el usuario llegue al final
+~Cargar toda la lista a la vez al abrir la pantalla
+####Se detecta con `LazyListState` y `derivedStateOf`.
+}
+
+::li-liststate::[markdown]¿Qué función crea el estado de una `LazyColumn` para consultar, por ejemplo, el último elemento visible?{
+=`rememberLazyListState()`
+~`rememberListScroll()`
+~`mutableListStateOf()`
+~`lazyStateOf()`
+}
+
+::li-derived-codigo::[markdown]¿Por qué se usa `derivedStateOf` en este código?
+```kotlin
+val cercaDelFinal by remember \{
+    derivedStateOf \{
+        val ultimoVisible \= listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?\: 0
+        ultimoVisible >\= listState.layoutInfo.totalItemsCount - 3
+    \}
+\}
+```{
+=Porque el índice visible cambia constantemente, pero el booleano resultante cambia pocas veces y solo entonces debe recomponerse
+~Para guardar la posición del scroll al girar la pantalla
+~Para que la lista se cargue en otro hilo
+~Para evitar usar `remember`
+####Así se evitan recomposiciones innecesarias mientras se hace scroll.
+}
+
+::li-launched::[markdown]En el ejemplo de scroll infinito, ¿qué hace este bloque?
+```kotlin
+LaunchedEffect(cercaDelFinal) \{
+    if (cercaDelFinal) onCargarMas()
+\}
+```{
+=Llama a `onCargarMas()` cuando `cercaDelFinal` pasa a ser `true`
+~Llama a `onCargarMas()` en cada recomposición
+~Carga todos los elementos al iniciar la pantalla
+~Bloquea el scroll hasta que `cercaDelFinal` sea `false`
+####`onCargarMas` normalmente es una función del ViewModel que pide más datos.
+}
+
+::li-clickable::[markdown]¿Cómo se responde al clic en un elemento de una lista?{
+=Añadiendo `Modifier.clickable \{ ... \}` al elemento
+~Con `LazyColumn(onClick \= ...)`
+~Con un `Listener` registrado en el `NavHost`
+~No se puede\: solo la lista completa es pulsable
+}
+
+::li-separadores::[markdown]¿Cómo se añade un separador visual entre elementos de la lista, según los apuntes?{
+=Incluyendo un `HorizontalDivider` junto a cada elemento
+~Con `Modifier.margin()`
+~Con `LazyColumn(divider \= true)`
+~Con `Spacer` obligatoriamente
+}
+
+::li-spacedby::[markdown]¿Cómo se deja un espacio fijo entre los elementos de una `LazyColumn` sin añadir separadores?{
+=Con `verticalArrangement \= Arrangement.spacedBy(8.dp)`
+~Con `Modifier.gap(8.dp)`
+~Con `contentPadding \= PaddingValues(8.dp)`
+~Con `items(spacing \= 8)`
+####`contentPadding` sirve para dejar espacio al principio y al final sin recortar el contenido al hacer scroll.
+}
+
+::li-filtrar::[markdown]¿Qué muestra este código?
+```kotlin
+val numeros \= (0..100).toList()
+LazyColumn \{
+    items(numeros.filter \{ it % 2 \=\= 0 \}) \{ numero ->
+        Text(text \= "Número $numero")
+    \}
+\}
+```{
+=Los números pares del 0 al 100
+~Los números impares del 0 al 100
+~Todos los números del 0 al 100
+~Solo el 0 y el 100
+}
+
+::li-donde-filtrar::[markdown]En una app real, ¿dónde conviene filtrar y ordenar los datos?{
+=En el ViewModel o en la consulta a la base de datos
+~Dentro del composable, en cada recomposición
+~En el `NavHost`
+~En el `AndroidManifest.xml`
+####El composable puede recomponerse muchas veces y repetiría el cálculo.
+}
+
+::li-grid::[markdown]¿Qué componente muestra una cuadrícula vertical con carga perezosa?{
+=`LazyVerticalGrid`
+~`GridColumn`
+~`LazyGrid`
+~`LazyColumnGrid`
+}
+
+::li-grid-codigo::[markdown]¿Qué hace este código?
+```kotlin
+LazyVerticalGrid(columns \= GridCells.Fixed(3)) \{
+    items(100) \{ index ->
+        Text(text \= "Elemento $index")
+    \}
+\}
+```{
+=Muestra 100 elementos en 3 columnas
+~Muestra 3 elementos en 100 columnas
+~Muestra 100 elementos en 3 filas con scroll horizontal
+~No compila\: el parámetro debería llamarse `cells`
+####El parámetro correcto es `columns`; la API antigua `cells` ya no se usa.
+}
+
+::li-hgrid::[markdown]En `LazyHorizontalGrid`, ¿qué parámetro indica el número de filas?{
+=`rows`
+~`columns`
+~`lines`
+~`cells`
+}
+
+::li-adaptive::[markdown]¿Qué efecto tiene `GridCells.Adaptive(minSize \= 128.dp)`?{
+=La cuadrícula muestra tantas columnas como quepan con un ancho mínimo de 128 dp por celda
+~Fija exactamente 128 columnas
+~Limita la cuadrícula a 128 elementos
+~Hace que cada celda mida exactamente 128 dp de ancho en cualquier pantalla
+####Así se adapta automáticamente a móviles, tablets o la pantalla en horizontal.
+}
+
+::li-componentes::[markdown]¿Cuáles de estos componentes de Compose muestran contenido de forma perezosa?{
+~%25%`LazyColumn`
+~%25%`LazyRow`
+~%25%`LazyVerticalGrid`
+~%25%`LazyHorizontalGrid`
+~%-100%`Column`
+~%-100%`Row`
+}
+
+::li-ventajas::[markdown]¿Qué ventajas tiene `LazyColumn` frente a `Column` con listas grandes?{
+~%33.33333%Menor consumo de recursos
+~%33.33333%Experiencia de usuario más fluida
+~%33.33333%Solo se renderizan los elementos visibles y cercanos
+~%-100%Permite listas solo de hasta 100 elementos
+~%-100%Elimina la necesidad de un ViewModel
+}
+
+::li-params-grid::[markdown]¿Cuáles son valores válidos para el parámetro de columnas de `LazyVerticalGrid`?{
+~%50%`GridCells.Fixed(3)`
+~%50%`GridCells.Adaptive(minSize \= 128.dp)`
+~%-100%`GridCells.Auto`
+~%-100%`GridCells.Rows(2)`
+}
+
+::li-sh-fn::[markdown]¿Qué función de `LazyColumn` genera los elementos a partir de una lista o de un rango de índices? (solo el nombre){
+=items
+=items()
+}
+
+::li-sh-param::[markdown]¿Cómo se llama el parámetro de `items()` que da un identificador único a cada elemento?{
+=key
+=la key
+}
+
+::li-sh-divider::[markdown]¿Qué composable de Material 3 se usa como separador horizontal entre elementos?{
+=HorizontalDivider
+=Horizontal Divider
+}
+
+::li-tf-lazy::[markdown]`LazyColumn` renderiza de golpe todos los elementos de la lista, igual que `Column`.{F
+####`LazyColumn` solo renderiza los visibles y los cercanos.}
+
+::li-tf-key::[markdown]El parámetro `key` de `items()` es obligatorio para que la lista compile.{F
+####Es opcional, aunque muy recomendable si los elementos cambian.}
+
+::li-tf-rows::[markdown]En `LazyHorizontalGrid` el número de filas se indica con el parámetro `rows`.{T}

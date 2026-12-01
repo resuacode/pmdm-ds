@@ -1,3 +1,5 @@
+import Quiz from '@site/src/components/Quiz';
+
 import CodeBlock from '@theme/CodeBlock';
 
 # Data classes en Kotlin
@@ -66,3 +68,6 @@ val persona2 = persona.copy(edad = 30)
 
 En el ejemplo anterior, se crea una copia del objeto `persona` con la edad modificada a `30`. El objeto original no cambia. Este patrón es el que usaremos constantemente para actualizar el estado de la UI en los ViewModel: `_uiState.update { it.copy(cargando = false) }`.
 
+## Test de autoevaluación
+
+<Quiz bank="23-data-classes" count={10} />

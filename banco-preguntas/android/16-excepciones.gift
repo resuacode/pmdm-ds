@@ -1,0 +1,290 @@
+// Banco de preguntas: Excepciones (docs/Android/1-sobre-kotlin/16-excepciones.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::exc-try-catch::[markdown]¿Qué muestra este código?
+```kotlin
+val texto \= "hola"
+try \{
+    val numero \= texto.toInt()
+    println("El número es $numero")
+\} catch (e\: NumberFormatException) \{
+    println("'$texto' no es un número válido")
+\}
+println("El programa continúa")
+```{
+=Dos líneas\: `'hola' no es un número válido` y `El programa continúa`
+~Solo `El número es hola`
+~Una línea\: `'hola' no es un número válido`; el programa se detiene
+~Tres líneas\: `El número es 0`, el mensaje de error y `El programa continúa`
+####Al lanzarse la excepción se abandona el `try`, se ejecuta el `catch` y el programa sigue después.
+}
+
+::exc-finally::[markdown]¿Qué muestra este código?
+```kotlin
+fun cargarDatos() \{
+    println("Mostrando indicador")
+    try \{
+        val datos \= "abc".toInt()
+        println("Datos\: $datos")
+    \} catch (e\: NumberFormatException) \{
+        println("Error al cargar")
+    \} finally \{
+        println("Ocultando indicador")
+    \}
+\}
+cargarDatos()
+```{
+=Tres líneas\: `Mostrando indicador`, `Error al cargar` y `Ocultando indicador`
+~Dos líneas\: `Mostrando indicador` y `Error al cargar`
+~Tres líneas\: `Mostrando indicador`, `Datos\: 0` y `Ocultando indicador`
+~Cuatro líneas, incluyendo `Datos\: abc`
+####`finally` se ejecuta siempre, haya o no excepción.
+}
+
+::exc-double-cero::[markdown]¿Qué muestra este código?
+```kotlin
+println(10.0 / 0)
+```{
+=`Infinity`
+~Lanza una `ArithmeticException`
+~`0.0`
+~Error de compilación
+####Solo la división entera entre cero lanza `ArithmeticException`; con `Double` el resultado es `Infinity`.
+}
+
+::exc-varios-catch::[markdown]¿Qué muestra este código?
+```kotlin
+fun dividir(dividendo\: String, divisor\: String) \{
+    try \{
+        val resultado \= dividendo.toInt() / divisor.toInt()
+        println("Resultado\: $resultado")
+    \} catch (e\: NumberFormatException) \{
+        println("Deben ser números")
+    \} catch (e\: ArithmeticException) \{
+        println("División entre cero")
+    \}
+\}
+dividir("10", "0")
+```{
+=`División entre cero`
+~`Resultado\: 0`
+~`Deben ser números`
+~El programa se detiene con la excepción sin capturar
+####`10 / 0` con enteros lanza `ArithmeticException`, que coincide con el segundo `catch`.
+}
+
+::exc-orden-catch::[markdown]¿Qué muestra este código?
+```kotlin
+try \{
+    "abc".toInt()
+\} catch (e\: Exception) \{
+    println("General")
+\} catch (e\: NumberFormatException) \{
+    println("Número")
+\}
+```{
+=`General`
+~`Número`
+~`General` y `Número`
+~No muestra nada
+####Se ejecuta el primer `catch` cuyo tipo coincide; `NumberFormatException` es una `Exception`, así que el segundo bloque nunca se alcanza. Hay que ir de lo concreto a lo general.
+}
+
+::exc-try-finally-valor::[markdown]¿Qué muestra este código?
+```kotlin
+val n \= try \{
+    "5".toInt()
+\} catch (e\: NumberFormatException) \{
+    0
+\} finally \{
+    println("fin")
+\}
+println(n)
+```{
+=Dos líneas\: `fin` y `5`
+~Dos líneas\: `5` y `fin`
+~Dos líneas\: `fin` y `0`
+~Error de compilación\: `finally` no se puede usar en una expresión
+####`finally` se ejecuta pero no cambia el valor de la expresión `try`.
+}
+
+::exc-throw-elvis::[markdown]¿Qué ocurre al ejecutar este código?
+```kotlin
+data class Usuario(val nombre\: String?)
+fun obtenerNombre(usuario\: Usuario?)\: String \{
+    val nombre \= usuario?.nombre ?\: throw IllegalArgumentException("Sin nombre")
+    return nombre.uppercase()
+\}
+println(obtenerNombre(Usuario(null)))
+```{
+=Lanza una `IllegalArgumentException` con el mensaje `Sin nombre`
+~Muestra `null`
+~Muestra una cadena vacía
+~No compila porque `throw` no se puede usar tras `?\:`
+####`throw` es una expresión de tipo `Nothing`, por lo que puede usarse detrás del elvis.
+}
+
+::exc-propia::[markdown]¿Qué muestra este código?
+```kotlin
+class SaldoInsuficienteException(
+    val saldo\: Double,
+    val cantidad\: Double,
+) \: Exception("Saldo insuficiente\: tienes $saldo € e intentas retirar $cantidad €")
+fun retirar(saldo\: Double, cantidad\: Double)\: Double \{
+    if (cantidad > saldo) \{
+        throw SaldoInsuficienteException(saldo, cantidad)
+    \}
+    return saldo - cantidad
+\}
+fun main() \{
+    try \{
+        retirar(50.0, 80.0)
+    \} catch (e\: SaldoInsuficienteException) \{
+        println(e.message)
+        println("Te faltan $\{e.cantidad - e.saldo\} €")
+    \}
+\}
+```{
+=Dos líneas\: `Saldo insuficiente\: tienes 50.0 € e intentas retirar 80.0 €` y `Te faltan 30.0 €`
+~Una línea\: `Saldo insuficiente`
+~Dos líneas\: el mensaje y `Te faltan 80.0 €`
+~Lanza la excepción y el programa se detiene
+####La excepción propia guarda el saldo y la cantidad, que se usan en el `catch`.
+}
+
+::exc-ornull-evitar::[markdown]¿Qué muestra este código?
+```kotlin
+val cantidad \= "abc".toIntOrNull() ?\: 0
+println(cantidad)
+```{
+=`0`
+~`null`
+~Lanza una `NumberFormatException`
+~Error de compilación
+####Es la alternativa idiomática a un `try-catch` cuando el fallo es esperable.
+}
+
+::exc-comprobadas::[markdown]¿Qué ocurre en Kotlin con las excepciones comprobadas (*checked*) de Java como `IOException`?{
+=No existen\: el compilador nunca obliga a capturarlas ni a declararlas
+~Hay que declararlas siempre con `throws`
+~Hay que capturarlas siempre con `try-catch`
+~Solo hay que capturarlas dentro de una `Activity`
+####Que no sea obligatorio no significa que no haya que capturarlas cuando tenga sentido.
+}
+
+::exc-finally-def::[markdown]¿Cuándo se ejecuta el bloque `finally`?{
+=Siempre, se haya producido una excepción o no
+~Solo si se ha producido una excepción
+~Solo si no se ha producido ninguna excepción
+~Solo si no hay ningún `catch`
+####Sirve para cerrar archivos o conexiones o parar un indicador de carga.
+}
+
+::exc-throw-new::[markdown]¿Cómo se lanza una `IllegalArgumentException` con un mensaje en Kotlin?{
+=`throw IllegalArgumentException("mensaje")`
+~`throw new IllegalArgumentException("mensaje")`
+~`raise IllegalArgumentException("mensaje")`
+~`throws IllegalArgumentException("mensaje")`
+####En Kotlin no se usa `new` para crear objetos.
+}
+
+::exc-use::[markdown]¿Qué hace la función `use` de Kotlin?{
+=Cierra el recurso al terminar la lambda, haya o no excepción, pero no captura la excepción
+~Captura automáticamente cualquier excepción del recurso
+~Abre el recurso y lo mantiene abierto
+~Es idéntica a `finally`, pero solo para `Int`
+####Es el equivalente al *try-with-resources* de Java; si hay que capturar la excepción, se añade un `try-catch`.
+}
+
+::exc-multicatch::[markdown]¿Cómo se tratan varias excepciones de la misma forma en Kotlin, que no tiene *multi-catch*?{
+=Con un `catch` por cada una o con un `catch` general y un `when` con `is`
+~Con `catch (e\: A | B)`
+~Con `catch (e\: A, B)`
+~Con `catch (e\: A or B)`
+####Si la excepción no es de los tipos esperados, se vuelve a lanzar con `throw e`.
+}
+
+::exc-nothing::[markdown]¿Qué tipo tiene la expresión `throw` en Kotlin?{
+=`Nothing`
+~`Unit`
+~`Exception`
+~`Any?`
+####Significa que la expresión nunca termina normalmente.
+}
+
+::exc-index::[markdown]¿Qué excepción se produce al ejecutar `listOf(1, 2, 3)[10]`?{
+=`IndexOutOfBoundsException`
+~`NoSuchElementException`
+~`NumberFormatException`
+~`IllegalStateException`
+####`NoSuchElementException` se da, por ejemplo, con `first()` sobre una lista vacía.
+}
+
+::exc-lanzan::[markdown]¿Cuáles de estas expresiones lanzan una excepción?{
+~%50%`"hola".toInt()`
+~%50%`10 / 0`
+~%-100%`10.0 / 0`
+~%-100%`"hola".toIntOrNull()`
+####La división de `Double` entre cero da `Infinity` y `toIntOrNull()` devuelve `null`.
+}
+
+::exc-dif-java::[markdown]¿Qué diferencias hay entre Kotlin y Java al tratar excepciones?{
+~%50%En Kotlin no hay excepciones comprobadas
+~%50%En Kotlin `try` es una expresión
+~%-100%En Kotlin hay que escribir `new` al lanzar una excepción
+~%-100%En Kotlin existe el *multi-catch* con `|`
+####Tampoco existe *try-with-resources*\: se usa `use`.
+}
+
+::exc-buenas::[markdown]¿Cuáles son buenas prácticas al tratar excepciones?{
+~%50%Capturar excepciones concretas
+~%50%No dejar ningún `catch` vacío
+~%-100%Capturar siempre `Exception` para que nunca falle nada
+~%-100%Usar excepciones para validar los campos que escribe el usuario
+####Para fallos esperables es mejor evitar la excepción, por ejemplo con `toIntOrNull()`.
+}
+
+::exc-use-m::[markdown]¿Qué es cierto sobre la función `use`?{
+~%50%Cierra el recurso al terminar
+~%50%Lo cierra aunque se produzca una excepción
+~%-100%Captura automáticamente la excepción
+~%-100%Sustituye a `throw`
+####Para capturar la excepción hay que añadir un `try-catch`.
+}
+
+::exc-kw-throw::[markdown]Escribe la palabra reservada que se usa para lanzar una excepción.{
+=throw
+####Seguida de un objeto de excepción\: `throw IllegalStateException("...")`.
+}
+
+::exc-kw-finally::[markdown]Escribe el nombre del bloque que se ejecuta siempre, haya o no excepción.{
+=finally
+####Se escribe detrás de los bloques `catch`.
+}
+
+::exc-tipo-nothing::[markdown]Escribe el nombre del tipo especial de Kotlin que significa "esta expresión nunca termina normalmente".{
+=Nothing
+####Es el tipo de la expresión `throw`.
+}
+
+::exc-fn-use::[markdown]Escribe el nombre de la función de Kotlin que sustituye al *try-with-resources* de Java (sin paréntesis ni llaves).{
+=use
+####Ejemplo\: `File("datos.txt").bufferedReader().use \{ ... \}`.
+}
+
+::exc-checked-tf::[markdown]Kotlin obliga a capturar `IOException` o a declararla con `throws`.{F
+####En Kotlin todas las excepciones son no comprobadas.}
+
+::exc-finally-tf::[markdown]El bloque `finally` se ejecuta aunque no se produzca ninguna excepción.{T
+####Se ejecuta siempre.}
+
+::exc-double-tf::[markdown]Dividir un `Double` entre cero lanza una `ArithmeticException`.{F
+####El resultado es `Infinity`.}
+
+::exc-message-tipo::[markdown]Dentro de un `catch (e\: Exception)`, ¿de qué tipo es `e.message`?{
+=`String?`
+~`String`
+~`Int`
+~`Throwable`
+####Puede ser `null`, así que hay que tratarlo como nulable.
+}

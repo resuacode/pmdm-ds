@@ -1,0 +1,220 @@
+// Banco de preguntas: Capa de UI (docs/Android/6-capa-ui.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::ui-mvvm-model::[markdown]En MVVM aplicado a Android, ¿qué representa el **Model**?{
+=Los datos y la lógica de negocio (capa de datos\: repositorios y fuentes de datos)
+~Las funciones composables
+~El estado de la pantalla
+~El ámbito de corrutinas de la UI
+}
+
+::ui-mvvm-view::[markdown]En nuestro caso con Compose, ¿qué es la **View**?{
+=Las funciones composables
+~El ViewModel
+~Los repositorios
+~La clase `Application`
+}
+
+::ui-vm-ventaja::[markdown]¿Qué ocurre con el ViewModel cuando se gira la pantalla y la actividad se recrea?{
+=Se mantiene, por lo que no se pierden los datos
+~Se destruye y se pierden los datos
+~Se duplica una instancia por cada giro
+~Se guarda en el `Bundle` automáticamente
+}
+
+::ui-viewmodelscope::[markdown]¿Qué es `viewModelScope`?{
+=El ámbito de corrutinas del ViewModel, que se cancela automáticamente cuando el ViewModel deja de usarse
+~Un composable que muestra el estado
+~Una anotación para inyectar dependencias
+~Un dispatcher que ejecuta en un hilo secundario fijo
+}
+
+::ui-ventajas::[markdown]¿Cuáles son ventajas de usar un `ViewModel`?{
+~%33.33333%Sobrevive a los cambios de configuración
+~%33.33333%Separa la lógica de la interfaz
+~%33.33333%Dispone de `viewModelScope` para operaciones asíncronas
+~%-100%Permite guardar referencias a la `Activity` sin riesgo
+~%-100%Hace innecesario el estado en la UI
+}
+
+::ui-dependencia::[markdown]¿Qué dependencia hace falta para usar `viewModel()` en Compose?{
+=`androidx.lifecycle\:lifecycle-viewmodel-compose`
+~`androidx.lifecycle\:lifecycle-runtime-compose`
+~`androidx.compose.material3\:material3`
+~`com.squareup.retrofit2\:retrofit`
+####La de `lifecycle-runtime-compose` aporta `collectAsStateWithLifecycle()`.
+}
+
+::ui-uistate::[markdown]¿Cómo se define el estado de la UI (`UiState`)?{
+=Con una `data class` inmutable con todo lo que la pantalla necesita mostrar
+~Con una clase abstracta con propiedades `var` públicas
+~Con varios `MutableStateFlow` públicos
+~Con una `Activity` auxiliar
+}
+
+::ui-inmutable::[markdown]Si el `UiState` es inmutable, ¿cómo se cambia su valor?{
+=Creando una copia con `copy()`
+~Modificando sus propiedades con `var`
+~Llamando a `reset()`
+~Recreando el ViewModel
+####Así es fácil saber cuándo y dónde cambia el estado.
+}
+
+::ui-codigo-expone::[markdown]¿Para qué sirve la segunda línea de este código?
+```kotlin
+private val _uiState \= MutableStateFlow(ListaUiState())
+val uiState\: StateFlow<ListaUiState> \= _uiState.asStateFlow()
+```{
+=Exponer el estado a la UI en modo solo lectura, de modo que solo el ViewModel pueda modificarlo
+~Crear una copia independiente del estado cada vez
+~Hacer que el estado sobreviva al cierre de la app
+~Convertir el estado en un `LiveData`
+}
+
+::ui-codigo-update::[markdown]¿Qué hace este evento del ViewModel?
+```kotlin
+fun onNuevoProductoChange(texto\: String) \{
+    _uiState.update \{ it.copy(nuevoProducto \= texto) \}
+\}
+```{
+=Sustituye el estado por una copia en la que solo cambia `nuevoProducto`
+~Modifica `nuevoProducto` en el mismo objeto de estado
+~Añade el producto a la lista
+~Lanza una corrutina que espera el texto
+}
+
+::ui-codigo-eliminar::[markdown]En este fragmento, ¿qué resultado produce?
+```kotlin
+fun eliminarProducto(producto\: Producto) \{
+    _uiState.update \{ it.copy(productos \= it.productos - producto) \}
+\}
+```{
+=El estado pasa a tener la lista de productos sin el producto indicado
+~Se elimina el estado completo
+~Se borra el producto de una base de datos
+~Falla porque las listas son inmutables y no se puede restar
+}
+
+::ui-codigo-error::[markdown]¿Qué falla en este composable?
+```kotlin
+@Composable
+fun ListaCompraRoute() \{
+    val viewModel \= ListaCompraViewModel()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    ListaCompraScreen(uiState)
+\}
+```{
+=Crea el ViewModel con su constructor; se creará uno nuevo en cada recomposición y no se conservará el estado
+~`collectAsStateWithLifecycle` no existe
+~`uiState` debe declararse con `val` sin `by`
+~Falta la anotación `@Preview`
+####Hay que obtenerlo con `viewModel()`, que devuelve siempre la misma instancia.
+}
+
+::ui-codigo-pendientes::[markdown]¿Qué valor tiene `pendientes` en este caso?
+```kotlin
+data class Producto(val id\: Int, val nombre\: String, val comprado\: Boolean \= false)
+val productos \= listOf(Producto(0, "Leche"), Producto(1, "Pan", comprado \= true), Producto(2, "Huevos"))
+val pendientes \= productos.count \{ !it.comprado \}
+```{
+=2
+~1
+~3
+~0
+####`count` cuenta los productos que cumplen la condición\: Leche y Huevos.
+}
+
+::ui-codigo-stateless::[markdown]¿Qué tipo de composable es este?
+```kotlin
+@Composable
+fun ListaCompraScreen(
+    uiState\: ListaCompraUiState,
+    onAnadir\: () -> Unit,
+    modifier\: Modifier \= Modifier
+)
+```{
+=Stateless\: solo recibe el estado y lambdas, por lo que es reutilizable y fácil de previsualizar
+~Stateful\: conoce al ViewModel
+~Un ViewModel disfrazado
+~Una función `suspend`
+}
+
+::ui-route::[markdown]¿Qué papel tiene `ListaCompraRoute` en el ejemplo?{
+=Conoce al ViewModel, recoge su estado y conecta los eventos con la pantalla (stateful)
+~Solo dibuja la interfaz sin conocer el ViewModel
+~Almacena los datos de la lista
+~Contiene la lógica de negocio
+}
+
+::ui-preview::[markdown]¿Por qué la `@Preview` no necesita un ViewModel?{
+=Porque `ListaCompraScreen` solo recibe estado y lambdas, así que se le pasan datos de ejemplo
+~Porque Compose crea un ViewModel falso
+~Porque las previews ignoran el estado
+~Porque el ViewModel solo se usa en producción
+}
+
+::ui-collect::[markdown]¿Qué hace `collectAsStateWithLifecycle()`?{
+=Convierte el `StateFlow` en un estado de Compose, recomponiendo la pantalla con cada nuevo estado
+~Crea el ViewModel
+~Guarda el estado en el `Bundle`
+~Lanza una corrutina en `Dispatchers.IO`
+}
+
+::ui-viewmodel-fun::[markdown]¿Qué devuelve `viewModel()` en recomposiciones posteriores o tras un giro de pantalla?{
+=La misma instancia del ViewModel
+~Una instancia nueva cada vez
+~`null`
+~Una copia del ViewModel
+}
+
+::ui-factory::[markdown]Si el ViewModel necesita un repositorio en su constructor, ¿qué hay que proporcionar a `viewModel()`?{
+=Una factory que sepa cómo crearlo
+~Una anotación `@Inject`
+~Un segundo ViewModel
+~Nada, `viewModel()` lo resuelve solo
+}
+
+::ui-pasos::[markdown]¿Cuáles son pasos para implementar la capa de UI en MVVM según el documento?{
+~%25%Definir el estado de la UI
+~%25%Definir el ViewModel
+~%25%Definir la View
+~%25%Conectar el ViewModel con la View
+~%-100%Crear una base de datos Room
+~%-100%Declarar el permiso `INTERNET`
+}
+
+::ui-no-vm::[markdown]¿Qué NO debe hacer un ViewModel?{
+~%33.33333%Guardar referencias a composables
+~%33.33333%Guardar una referencia al `Context` de una `Activity`
+~%33.33333%Exponer un `MutableStateFlow` público
+~%-100%Usar `viewModelScope`
+~%-100%Exponer un `StateFlow` de solo lectura
+####Causaría fugas de memoria o permitiría a la UI modificar el estado directamente.
+}
+
+::ui-vm-compose::[markdown]El ViewModel no importa ninguna clase de la interfaz, por lo que se puede probar con tests unitarios normales.{T}
+
+::ui-ui-modifica::[markdown]La UI puede modificar directamente el `MutableStateFlow` del ViewModel.{F
+####Solo debe llamar a las funciones públicas del ViewModel (eventos).}
+
+::ui-viewmodel-ctor::[markdown]Es correcto crear el ViewModel con su constructor dentro de un composable.{F
+####Se perdería el estado en cada recomposición; hay que usar `viewModel()`.}
+
+::ui-sh-scope::[markdown]Escribe el nombre del ámbito de corrutinas propio del ViewModel.{
+=viewModelScope
+}
+
+::ui-sh-asstate::[markdown]Escribe el nombre de la función (sin paréntesis) que convierte un `StateFlow` en estado de Compose teniendo en cuenta el ciclo de vida.{
+=collectAsStateWithLifecycle
+=collectAsStateWithLifecycle()
+}
+
+::ui-sh-update::[markdown]¿Qué función de `MutableStateFlow` se usa en el ejemplo para modificar el estado a partir del valor anterior? (sin paréntesis){
+=update
+=update()
+}
+
+::ui-sh-copy::[markdown]¿Qué función de una `data class` usamos para crear una copia cambiando solo algunas propiedades?{
+=copy
+=copy()
+}

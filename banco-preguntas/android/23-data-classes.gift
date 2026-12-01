@@ -1,0 +1,245 @@
+// Banco de preguntas: Data classes (docs/Android/1-sobre-kotlin/23-data-classes.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::data-def::[markdown]¿Para qué se utilizan principalmente las data classes?{
+=Para almacenar datos de forma concisa
+~Para definir un conjunto fijo de constantes
+~Para crear un único objeto global
+~Para representar un conjunto finito de subclases
+}
+
+::data-kw::[markdown]¿Qué palabra clave convierte una clase en una clase de datos?{
+=`data`
+~`record`
+~`struct`
+~`model`
+####Se escribe `data class Persona(...)`.
+}
+
+::data-tostring::[markdown]¿Qué imprime este código?
+```kotlin
+data class Persona(val nombre\: String, val edad\: Int)
+fun main() \{
+    val p \= Persona("Juan", 25)
+    println(p)
+\}
+```{
+=`Persona(nombre\=Juan, edad\=25)`
+~`Persona@1a2b3c`
+~`Juan 25`
+~`Persona`
+####El `toString()` generado muestra el nombre de la clase y cada propiedad del constructor primario.
+}
+
+::data-equals::[markdown]¿Qué imprime este código?
+```kotlin
+data class Persona(val nombre\: String, val edad\: Int)
+fun main() \{
+    val a \= Persona("Juan", 25)
+    val b \= Persona("Juan", 25)
+    println(a \=\= b)
+\}
+```{
+=`true`
+~`false`
+~Error de compilación
+~`Persona(nombre\=Juan, edad\=25)`
+####`equals()` generado compara las propiedades del constructor primario.
+}
+
+::data-equals-normal::[markdown]¿Qué imprime este código?
+```kotlin
+class Persona(val nombre\: String, val edad\: Int)
+fun main() \{
+    val a \= Persona("Juan", 25)
+    val b \= Persona("Juan", 25)
+    println(a \=\= b)
+\}
+```{
+=`false`
+~`true`
+~Error de compilación\: no se pueden comparar con `\=\=`
+~`Juan \=\= Juan`
+####Una clase normal compara por referencia, así que son objetos distintos. Con `data` sería `true`.
+}
+
+::data-copy::[markdown]¿Qué imprime este código?
+```kotlin
+data class Persona(val nombre\: String, val edad\: Int)
+fun main() \{
+    val p \= Persona("Juan", 25)
+    val p2 \= p.copy(edad \= 30)
+    println(p)
+    println(p2)
+\}
+```{
+=`Persona(nombre\=Juan, edad\=25)` y `Persona(nombre\=Juan, edad\=30)`
+~`Persona(nombre\=Juan, edad\=30)` dos veces
+~`Persona(nombre\=Juan, edad\=25)` dos veces
+~Error de compilación\: `copy` no admite argumentos con nombre
+####`copy()` crea un objeto nuevo; el original no cambia.
+}
+
+::data-destructuring::[markdown]¿Qué imprime este código?
+```kotlin
+data class Persona(val nombre\: String, val edad\: Int)
+fun main() \{
+    val persona \= Persona("Ana", 40)
+    val (nombre, edad) \= persona
+    println("$nombre/$edad")
+\}
+```{
+=`Ana/40`
+~`Persona/Persona`
+~`40/Ana`
+~Error de compilación
+####La desestructuración asigna las propiedades por orden de declaración en el constructor.
+}
+
+::data-destructuring-orden::[markdown]Con `data class Persona(val nombre\: String, val edad\: Int)`, ¿a qué valor corresponde `a` en `val (a, b) \= Persona("Ana", 40)`?{
+=`"Ana"`
+~`40`
+~El objeto `Persona` completo
+~Depende del tipo de `a`
+####Se usan los métodos `component1()`, `component2()`... en el orden del constructor.
+}
+
+::data-componentN::[markdown]¿Qué permiten los métodos `componentN()` generados automáticamente?{
+=Desestructurar un objeto en variables individuales
+~Crear copias del objeto
+~Comparar dos objetos
+~Convertir el objeto en JSON
+}
+
+::data-constructor-vacio::[markdown]¿Qué ocurre con `data class Vacia()`?{
+=Error de compilación\: el constructor primario necesita al menos una propiedad `val` o `var`
+~Compila y genera un `toString()` vacío
+~Compila, pero `copy()` no está disponible
+~Compila siempre que tenga un cuerpo con propiedades
+####Una data class debe tener al menos un parámetro en el constructor primario, y todos deben ser `val` o `var`.
+}
+
+::data-body::[markdown]En `data class Persona(val nombre\: String) \{ var edad\: Int \= 0 \}`, ¿qué propiedades usan `toString()` y `equals()` generados?{
+=Solo `nombre`
+~`nombre` y `edad`
+~Solo `edad`
+~Ninguna
+####Solo cuentan las propiedades del constructor primario.
+}
+
+::data-body-salida::[markdown]¿Qué imprime este código?
+```kotlin
+data class Persona(val nombre\: String) \{
+    var edad\: Int \= 0
+\}
+fun main() \{
+    val a \= Persona("Ana").apply \{ edad \= 20 \}
+    val b \= Persona("Ana").apply \{ edad \= 50 \}
+    println(a \=\= b)
+    println(a)
+\}
+```{
+=`true` y `Persona(nombre\=Ana)`
+~`false` y `Persona(nombre\=Ana, edad\=20)`
+~`true` y `Persona(nombre\=Ana, edad\=20)`
+~`false` y `Persona(nombre\=Ana)`
+####`edad` no está en el constructor primario, por lo que no interviene en `equals()` ni en `toString()`.
+}
+
+::data-val-recomendado::[markdown]¿Por qué se recomienda usar `val` en las propiedades de una data class y crear copias con `copy()`?{
+=Porque los objetos inmutables hacen el estado más predecible, sobre todo en Jetpack Compose
+~Porque `var` no está permitido en data classes
+~Porque `copy()` solo funciona con `val`
+~Porque las propiedades `var` no aparecen en `toString()`
+####`var` está permitido, pero no es lo recomendable.
+}
+
+::data-uistate::[markdown]¿Para qué patrón se usa `copy()` constantemente en los ViewModel?{
+=Actualizar el estado de la UI, por ejemplo `_uiState.update \{ it.copy(cargando \= false) \}`
+~Crear un singleton de configuración
+~Declarar subclases selladas
+~Convertir una enum en clase
+}
+
+::data-hashcode::[markdown]Si dos objetos de una data class son iguales según `equals()`, ¿qué se puede afirmar de su `hashCode()`?{
+=Es el mismo, porque se genera a partir de las propiedades del constructor primario
+~Es distinto, porque son objetos diferentes
+~Depende de la dirección de memoria
+~No se genera `hashCode()` en las data classes
+}
+
+::data-copy-original::[markdown]Tras ejecutar `val p2 \= p.copy(edad \= 30)`, ¿qué pasa con `p`?{
+=Permanece sin cambios
+~Su edad pasa a ser 30
+~Queda inutilizado
+~Se elimina y p2 ocupa su lugar
+####`copy()` crea una instancia nueva.
+}
+
+::data-copy-sinargs::[markdown]¿Qué hace `p.copy()` sin ningún argumento?{
+=Crea un nuevo objeto con las mismas propiedades que `p`
+~Lanza una excepción
+~Devuelve el mismo objeto `p`
+~Devuelve un objeto con valores por defecto
+}
+
+::data-generados::[markdown]¿Qué elementos genera automáticamente el compilador para una data class?{
+~%25%`toString()`
+~%25%`equals()`
+~%25%`hashCode()`
+~%25%`copy()`
+~%-100%`valueOf()`
+~%-100%`entries`
+####También genera `componentN()`.
+}
+
+::data-requisitos::[markdown]¿Qué afirmaciones sobre el constructor primario de una data class son correctas?{
+~%50%Debe tener al menos una propiedad
+~%50%Sus parámetros deben declararse con `val` o `var`
+~%-100%Debe estar vacío
+~%-100%Solo admite propiedades `val`, nunca `var`
+####Se permite `var`, aunque se recomienda `val`.
+}
+
+::data-usos::[markdown]¿Con qué se pueden usar las data classes?{
+~%33.33333%Con desestructuración
+~%33.33333%Con `copy()` para modificar una propiedad
+~%33.33333%Con `\=\=` para comparar contenido
+~%-100%Con `entries` para listar sus constantes
+~%-100%Con `valueOf("...")` para obtener una instancia por nombre
+}
+
+::data-iguales::[markdown]Con `data class Persona(val nombre\: String, val edad\: Int)`, ¿qué expresiones son `true`?{
+~%50%`Persona("A", 1) \=\= Persona("A", 1)`
+~%50%`Persona("A", 1) \=\= Persona("A", 1).copy()`
+~%-100%`Persona("A", 1) \=\= Persona("A", 2)`
+~%-100%`Persona("A", 1) \=\= Persona("B", 1)`
+}
+
+::data-kw2::[markdown]Escribe el modificador que se pone delante de `class` para crear una clase de datos.{
+=data
+}
+
+::data-copy-fn::[markdown]Escribe el nombre del método (sin paréntesis) que permite crear una copia de una data class modificando algunas propiedades.{
+=copy
+=copy()
+}
+
+::data-component::[markdown]Escribe el nombre del método (sin paréntesis ni número) generado para desestructurar. Pista\: `component1()`, `component2()`...{
+=componentN
+=component
+####Son los métodos `componentN()`.
+}
+
+::data-tostring-fn::[markdown]Escribe el nombre del método (sin paréntesis) que hace que `println(persona)` muestre `Persona(nombre\=Juan, edad\=25)`.{
+=toString
+=toString()
+}
+
+::data-vf-new::[markdown]Para crear un objeto de una data class hay que usar un constructor especial distinto al de una clase normal.{F
+####Se crean igual que los de cualquier otra clase.}
+
+::data-vf-var::[markdown]Una data class no puede tener propiedades `var` en su constructor primario.{F
+####Está permitido, aunque lo recomendable es `val` y `copy()`.}
+
+::data-vf-igual::[markdown]Dos objetos de una data class con los mismos datos son iguales con `\=\=`.{T}

@@ -1,0 +1,241 @@
+// Banco de preguntas: Navegación y rutas (docs/Android/2-jetpack-compose/24-navegacion-rutas.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::nv-libreria::[markdown]¿Qué librería gestiona la navegación entre pantallas en Compose según estos apuntes?{
+=Navigation Compose
+~Intent Compose
+~Fragment Manager
+~Lifecycle Compose
+####Mantiene la pila de pantallas (back stack) y gestiona el botón "atrás".
+}
+
+::nv-serializable::[markdown]¿Por qué se necesita el plugin y la librería `kotlinx.serialization` al usar Navigation Compose con rutas como clases?{
+=Porque las rutas se definen como clases o objetos anotados con `@Serializable`
+~Porque `NavHost` solo funciona con JSON
+~Para guardar las pantallas en una base de datos
+~Para traducir los textos de las pantallas
+}
+
+::nv-typesafe::[markdown]¿Qué ventaja ofrece la navegación con seguridad de tipos (type-safe)?{
+=Si nos equivocamos en el nombre de una ruta o en el tipo de un argumento, el código no compila
+~Las pantallas se cargan más rápido
+~No hace falta usar `NavHost`
+~Permite navegar sin pila de pantallas
+####Desde Navigation 2.8 las rutas se definen como clases en vez de `String`.
+}
+
+::nv-navcontroller::[markdown]¿Cómo se crea el `NavController` en un composable?{
+=`rememberNavController()`
+~`NavController()`
+~`navController()`
+~`createNavController()`
+####Se usa para `navigate` y `popBackStack`.
+}
+
+::nv-navhost::[markdown]¿Qué es el `NavHost`?{
+=El composable que muestra la pantalla de la ruta actual y contiene el grafo de navegación
+~El objeto que controla la pila de pantallas
+~Una clase que representa una ruta
+~El plugin de Gradle de navegación
+####El que navega es el `NavController`; el `NavHost` define qué composable corresponde a cada ruta.
+}
+
+::nv-rutas-codigo::[markdown]¿Qué tipo de ruta es cada una?
+```kotlin
+@Serializable
+object Inicio
+@Serializable
+data class Detalle(val id\: Int)
+```{
+=`Inicio` es una ruta sin argumentos y `Detalle` una ruta con un argumento `id`
+~Ambas son rutas sin argumentos
+~`Detalle` no es válida\: las rutas deben ser todas `object`
+~`Inicio` necesita un `id` obligatorio
+####Las rutas sin argumentos se definen como `object` y las que llevan argumentos como `data class`.
+}
+
+::nv-navhost-codigo::[markdown]¿Qué hace este código?
+```kotlin
+val navController \= rememberNavController()
+NavHost(navController \= navController, startDestination \= Inicio) \{
+    composable<Inicio> \{ PantallaInicio() \}
+    composable<Perfil> \{ PantallaPerfil() \}
+\}
+```{
+=Define dos pantallas y muestra `PantallaInicio` al arrancar
+~Muestra `PantallaPerfil` al arrancar
+~Navega automáticamente de `Inicio` a `Perfil`
+~No compila\: falta `NavController` como parámetro de `composable`
+####`startDestination` indica la ruta inicial.
+}
+
+::nv-startdestination::[markdown]¿Para qué sirve el parámetro `startDestination` de `NavHost`?{
+=Para indicar la ruta de la primera pantalla
+~Para indicar la última pantalla de la pila
+~Para definir el nombre de la app
+~Para indicar a dónde vuelve el botón "atrás"
+}
+
+::nv-navigate::[markdown]¿Cómo se navega a la pantalla `Perfil`?{
+=`navController.navigate(Perfil)`
+~`navController.goTo("Perfil")`
+~`NavHost.navigate(Perfil)`
+~`navController.popBackStack(Perfil)`
+####La nueva pantalla se añade a la pila.
+}
+
+::nv-pop::[markdown]¿Qué hace `navController.popBackStack()`?{
+=Vuelve a la pantalla anterior quitando la actual de la pila
+~Vacía la pila y cierra la app
+~Navega a la pantalla inicial
+~Añade la pantalla actual otra vez a la pila
+}
+
+::nv-popupto::[markdown]¿Qué efecto tiene este código?
+```kotlin
+navController.navigate(Inicio) \{
+    popUpTo<Inicio> \{ inclusive \= true \}
+    launchSingleTop \= true
+\}
+```{
+=Elimina de la pila las pantallas hasta `Inicio` (incluida) y evita duplicar la pantalla si ya está arriba
+~Navega a `Inicio` y mantiene toda la pila anterior
+~Cierra la aplicación
+~Solo impide volver atrás una vez, pero no modifica la pila
+####Es útil, por ejemplo, para que tras un login no se pueda volver a la pantalla de login.
+}
+
+::nv-launchsingletop::[markdown]¿Qué evita `launchSingleTop \= true`?{
+=Apilar dos veces la misma pantalla si ya está arriba del todo
+~Que se pueda volver atrás
+~Que se cree el `NavHost` más de una vez
+~Que se pierdan los argumentos de la ruta
+}
+
+::nv-lambdas::[markdown]¿Por qué se recomienda que cada pantalla reciba lambdas de navegación en lugar del `navController`?{
+=Porque la pantalla queda desacoplada de la navegación y es más fácil de reutilizar y previsualizar
+~Porque `NavController` no se puede pasar como parámetro
+~Porque las lambdas son más rápidas
+~Porque así no hace falta `NavHost`
+####Toda la lógica de navegación queda en el `NavHost`.
+}
+
+::nv-lambdas-codigo::[markdown]En este código, ¿quién decide a dónde se navega al pulsar el botón?
+```kotlin
+composable<Inicio> \{
+    PantallaInicio(onIrAPerfil \= \{ navController.navigate(Perfil) \})
+\}
+@Composable
+fun PantallaInicio(onIrAPerfil\: () -> Unit) \{
+    Button(onClick \= onIrAPerfil) \{ Text("Ir al perfil") \}
+\}
+```{
+=El `NavHost`, que es quien pasa la lambda; la pantalla no sabe a dónde va
+~La propia `PantallaInicio`
+~El botón, según su texto
+~El `ViewModel` automáticamente
+####Es el mismo patrón que la elevación de estado.
+}
+
+::nv-args::[markdown]¿Cómo se pasan datos a una pantalla de destino?{
+=Incluyéndolos como propiedades de su ruta y creando una instancia al navegar
+~Con variables globales
+~Con un `Bundle` creado siempre a mano
+~Con `rememberNavController(args)`
+####Por ejemplo `navController.navigate(Detalle(id \= 42))`.
+}
+
+::nv-torouter::[markdown]¿Qué hace este código?
+```kotlin
+composable<Detalle> \{ backStackEntry ->
+    val detalle\: Detalle \= backStackEntry.toRoute()
+    PantallaDetalle(id \= detalle.id)
+\}
+```{
+=Obtiene la ruta `Detalle` con sus argumentos a partir de la entrada de la pila
+~Navega a la ruta `Detalle`
+~Crea una nueva ruta `Detalle` vacía
+~Elimina la entrada `Detalle` de la pila
+####`toRoute()` recupera la ruta tipada.
+}
+
+::nv-viewmodel::[markdown]¿Cómo puede un ViewModel leer los argumentos de la ruta?{
+=A partir de su `SavedStateHandle`, con `savedStateHandle.toRoute<Detalle>()`
+~Con `navController.currentRoute`
+~Con `rememberNavController()` dentro del ViewModel
+~No puede\: solo la pantalla los recibe
+}
+
+::nv-tipos::[markdown]¿Qué tipos pueden tener los argumentos de una ruta, según los apuntes?{
+=Tipos básicos como `Int`, `Long`, `Float`, `Boolean`, `String`, sus versiones nulables o listas de ellos
+~Cualquier objeto de cualquier clase sin más
+~Solo `String`
+~Solo `Int` y `Boolean`
+####Los argumentos opcionales llevan valor por defecto o son nulables.
+}
+
+::nv-id::[markdown]¿Qué conviene pasar a la pantalla de destino?{
+=Solo lo mínimo, normalmente un identificador, y que el destino obtenga el resto de datos del repositorio
+~El objeto completo siempre
+~Una copia de toda la base de datos
+~Nada\: los datos se guardan en el `NavHost`
+####Así los datos están siempre actualizados.
+}
+
+::nv-opcional::[markdown]En `data class Detalle(val id\: Int, val titulo\: String? \= null)`, ¿qué es `titulo`?{
+=Un argumento opcional
+~Un argumento obligatorio
+~Una ruta distinta
+~Un argumento que no se puede pasar
+####Es opcional porque es nulable y tiene valor por defecto.
+}
+
+::nv-elementos::[markdown]¿Cuáles son elementos principales de Navigation Compose?{
+~%33.33333%Ruta
+~%33.33333%`NavController`
+~%33.33333%`NavHost`
+~%-100%`NavActivity`
+~%-100%`RouteManager`
+}
+
+::nv-controller-fn::[markdown]¿Qué funciones del `NavController` se usan en los apuntes?{
+~%50%`navigate`
+~%50%`popBackStack`
+~%-100%`goBack`
+~%-100%`startActivity`
+}
+
+::nv-dependencias::[markdown]¿Qué hay que configurar en Gradle para usar rutas tipadas con Navigation Compose?{
+~%33.33333%La dependencia `navigation-compose`
+~%33.33333%La librería `kotlinx-serialization-json`
+~%33.33333%El plugin `kotlin-serialization`
+~%-100%El plugin `ksp` de Room
+~%-100%La dependencia `retrofit`
+}
+
+::nv-ruta-tipos::[markdown]¿Cuáles de estos tipos pueden usarse como argumento de una ruta?{
+~%25%`Int`
+~%25%`String`
+~%25%`Boolean`
+~%25%`List<Int>`
+~%-100%Un `Context`
+}
+
+::nv-sh-ctrl::[markdown]¿Qué composable se utiliza para mostrar la pantalla correspondiente a la ruta actual? (solo el nombre){
+=NavHost
+}
+
+::nv-sh-anot::[markdown]¿Qué anotación hay que poner a una clase u objeto para usarlo como ruta?{
+=@Serializable
+=Serializable
+}
+
+::nv-sh-back::[markdown]¿Cómo se llama la pila de pantallas que mantiene la navegación? (en inglés){
+=back stack
+=backstack
+}
+
+::nv-tf-ctrl::[markdown]Se recomienda pasar el `navController` a cada pantalla para que navegue ella misma.{F
+####Es mejor pasar lambdas para desacoplar las pantallas de la navegación.}
+
+::nv-tf-obj::[markdown]Las rutas sin argumentos se definen como `object`.{T}

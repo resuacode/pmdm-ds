@@ -1,0 +1,233 @@
+// Banco de preguntas: Material Design en Jetpack Compose (docs/Android/2-jetpack-compose/25-material-design.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::md-version::[markdown]¿Qué versión de Material Design usa por defecto Android Studio en un proyecto nuevo con Compose?{
+=Material Design 3 (`androidx.compose.material3`)
+~Material Design 2 (`androidx.compose.material`)
+~Material Design 1
+~Ninguna\: hay que añadirla manualmente siempre
+####Material 3 también se llama Material You.
+}
+
+::md-m2-codigo::[markdown]¿Qué librería usa este código?
+```kotlin
+MaterialTheme(
+    colors \= lightColors(primary \= Color.Blue),
+    content \= content
+)
+```{
+=La antigua Material 2, porque usa `lightColors()` y `colors`
+~Material 3, es la sintaxis actual
+~Ninguna\: no compila en ninguna
+~Ambas a la vez, es lo recomendado
+####En Material 3 sería `lightColorScheme()` y `colorScheme`. No conviene mezclar ambas librerías.
+}
+
+::md-equiv::[markdown]¿Cómo se llama en Material 3 el estilo que en Material 2 era `typography.h1`?{
+=`typography.displayLarge`
+~`typography.headlineLarge`
+~`typography.h1Large`
+~`typography.titleLarge`
+####Según los apuntes, `typography.displayLarge`.
+}
+
+::md-theme-elementos::[markdown]¿Qué tres elementos forman el tema de `MaterialTheme`?{
+=`colorScheme`, `typography` y `shapes`
+~`colors`, `fonts` y `icons`
+~`primary`, `secondary` y `error`
+~`light`, `dark` y `dynamic`
+}
+
+::md-estilos::[markdown]¿Cuántos estilos de texto define Material 3?{
+=15, en cinco categorías con tres tamaños cada una
+~5
+~9
+~21
+####Display, Headline, Title, Body y Label, cada una con Large, Medium y Small.
+}
+
+::md-display::[markdown]¿Para qué tipo de texto se usan los estilos `display*`?{
+=Textos muy grandes y cortos, como números destacados
+~Texto normal de párrafo
+~Textos de botones
+~Títulos de tarjetas
+####El texto normal es `body*` y los textos de botones y etiquetas, `label*`.
+}
+
+::md-label::[markdown]¿Qué categoría de estilos de texto se usa para botones y etiquetas?{
+=`label*`
+~`body*`
+~`title*`
+~`headline*`
+}
+
+::md-scaffold::[markdown]¿Qué es `Scaffold`?{
+=La estructura base de una pantalla, con huecos para barra superior, inferior, botón flotante y Snackbar
+~Un tipo de botón
+~Un campo de texto
+~Un gestor de rutas de navegación
+}
+
+::md-scaffold-codigo::[markdown]En este código, ¿para qué se aplica `innerPadding`?
+```kotlin
+Scaffold(
+    topBar \= \{ TopAppBar(title \= \{ Text("Mi lista") \}) \}
+) \{ innerPadding ->
+    Column(modifier \= Modifier.padding(innerPadding)) \{
+        Text("Contenido de la pantalla")
+    \}
+\}
+```{
+=Para que el contenido no quede debajo de las barras
+~Para centrar el contenido
+~Para cambiar el color de la barra superior
+~Para activar el modo oscuro
+####Scaffold entrega el espacio ocupado por las barras en `innerPadding`.
+}
+
+::md-fab::[markdown]¿Qué componente representa el botón flotante para la acción principal de la pantalla?{
+=`FloatingActionButton`
+~`FlyButton`
+~`MainButton`
+~`IconButton`
+####Se pasa al parámetro `floatingActionButton` de `Scaffold`.
+}
+
+::md-optin::[markdown]¿Qué indica `@OptIn(ExperimentalMaterial3Api\:\:class)` en una función?{
+=Que usamos componentes experimentales (como `TopAppBar`) cuya API podría cambiar
+~Que la función solo funciona en modo oscuro
+~Que la función es obsoleta
+~Que se activa el color dinámico
+}
+
+::md-botones::[markdown]¿Qué botón de Material 3 tiene menos énfasis, sin fondo ni borde?{
+=`TextButton`
+~`Button`
+~`FilledTonalButton`
+~`FloatingActionButton`
+####Los botones se distinguen por su nivel de énfasis.
+}
+
+::md-textfield::[markdown]¿Qué componentes de Material 3 sirven para campos de texto?{
+=`TextField` y `OutlinedTextField`
+~`Checkbox` y `Switch`
+~`Card` y `AlertDialog`
+~`NavigationBar` y `Scaffold`
+}
+
+::md-navbar::[markdown]¿Qué componente representa la barra de navegación inferior?{
+=`NavigationBar`
+~`BottomBar` a secas
+~`TopAppBar`
+~`Scaffold`
+####Sus elementos son `NavigationBarItem`.
+}
+
+::md-ui-theme::[markdown]¿Qué archivos genera Android Studio dentro del paquete `ui.theme`?{
+=`Color.kt`, `Type.kt` y `Theme.kt`
+~`Styles.xml`, `Colors.xml` y `Themes.xml`
+~`Main.kt`, `App.kt` y `Nav.kt`
+~`Theme.kt` únicamente
+}
+
+::md-dark-codigo::[markdown]¿Qué hace este código?
+```kotlin
+@Composable
+fun MiAppTheme(
+    darkTheme\: Boolean \= isSystemInDarkTheme(),
+    content\: @Composable () -> Unit
+) \{
+    val colorScheme \= if (darkTheme) DarkColorScheme else LightColorScheme
+    MaterialTheme(colorScheme \= colorScheme, typography \= Typography, content \= content)
+\}
+```{
+=Elige el esquema oscuro o el claro según la configuración del sistema
+~Siempre usa el esquema oscuro
+~Cambia de tema cada vez que se recompone
+~Siempre usa el esquema claro
+####`isSystemInDarkTheme()` consulta si el sistema está en modo oscuro.
+}
+
+::md-colores-tema::[markdown]¿Por qué es mejor usar `MaterialTheme.colorScheme.primary` que `Color.Blue` en un composable?{
+=Porque la app se adapta automáticamente al modo oscuro y a los cambios en el tema
+~Porque `Color.Blue` no existe en Compose
+~Porque ocupa menos memoria
+~Porque evita tener que usar `MaterialTheme`
+}
+
+::md-dinamico::[markdown]¿En qué consiste el color dinámico de Material 3?{
+=El esquema de colores se genera a partir del fondo de pantalla del usuario (Android 12 o superior)
+~Los colores cambian cada segundo
+~Los colores se descargan de internet
+~Se elige un color al azar al abrir la app
+####Se usa con `dynamicLightColorScheme(context)` y `dynamicDarkColorScheme(context)`.
+}
+
+::md-dinamico-off::[markdown]¿Cómo se hace que la app mantenga siempre los colores corporativos y no el color dinámico?{
+=Poniendo el parámetro `dynamicColor` a `false`
+~Eliminando `MaterialTheme`
+~Usando Material 2
+~Quitando `isSystemInDarkTheme()`
+}
+
+::md-builder::[markdown]¿Para qué sirve Material Theme Builder?{
+=Para generar los colores de un esquema de Material 3 a partir de un color principal y exportarlos como `Color.kt` y `Theme.kt`
+~Para previsualizar composables
+~Para generar rutas de navegación
+~Para compilar la app
+}
+
+::md-m2-nombres::[markdown]¿Cuáles de estos elementos delatan que un ejemplo usa la librería antigua Material 2?{
+~%25%`lightColors()`
+~%25%`primaryVariant`
+~%25%`typography.h1`
+~%25%`MaterialTheme(colors \= ...)`
+~%-100%`lightColorScheme()`
+~%-100%`primaryContainer`
+}
+
+::md-categorias::[markdown]¿Cuáles son categorías de estilos de texto de Material 3?{
+~%20%Display
+~%20%Headline
+~%20%Title
+~%20%Body
+~%20%Label
+~%-100%Caption
+~%-100%Subtitle
+}
+
+::md-componentes::[markdown]¿Cuáles de estos componentes pertenecen a Material 3 según los apuntes?{
+~%25%`Card`
+~%25%`AlertDialog`
+~%25%`Switch`
+~%25%`Scaffold`
+~%-100%`ConstraintLayoutView`
+~%-100%`RecyclerView`
+}
+
+::md-scaffold-huecos::[markdown]¿Qué huecos ofrece `Scaffold` según los apuntes?{
+~%33.33333%`topBar`
+~%33.33333%`bottomBar`
+~%33.33333%`floatingActionButton`
+~%-100%`leftDrawerImage`
+~%-100%`footerMenu`
+}
+
+::md-sh-theme::[markdown]¿Qué composable aplica colores, tipografía y formas a todos los componentes que contiene?{
+=MaterialTheme
+}
+
+::md-sh-scheme::[markdown]¿Qué función crea un esquema de colores claro en Material 3? (solo el nombre){
+=lightColorScheme
+=lightColorScheme()
+}
+
+::md-sh-dark::[markdown]¿Qué función comprueba si el sistema está en modo oscuro?{
+=isSystemInDarkTheme
+=isSystemInDarkTheme()
+}
+
+::md-tf-mezclar::[markdown]Conviene mezclar Material 2 y Material 3 en el mismo proyecto.{F
+####No conviene mezclar ambas librerías.}
+
+::md-tf-button::[markdown]Un `Button` toma automáticamente el color `primary` del tema.{T}

@@ -1,0 +1,281 @@
+// Banco de preguntas: Funciones componibles (docs/Android/2-jetpack-compose/21-composable-functions.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::cf-retorno::[markdown]¿Qué devuelve una función componible y cómo construye la interfaz?{
+=No devuelve nada (`Unit`)\: emite elementos de la interfaz al ejecutarse
+~Devuelve un objeto `View` que se añade a la pantalla
+~Devuelve un `String` con el XML del diseño
+~Devuelve un `Boolean` indicando si se ha dibujado
+####Las funciones componibles describen la UI emitiendo elementos; no retornan valores de UI.
+}
+
+::cf-anotacion::[markdown]¿Qué anotación convierte una función en componible?{
+=`@Composable`
+~`@Compose`
+~`@Widget`
+~`@UiFunction`
+####Por convención, además, su nombre empieza por mayúscula.
+}
+
+::cf-column-codigo::[markdown]¿Qué muestra este composable?
+```kotlin
+@Composable
+fun GreetingList(names\: List<String>) \{
+    Column \{
+        names.forEach \{ name ->
+            Greeting(name \= name)
+            Spacer(modifier \= Modifier.height(8.dp))
+        \}
+    \}
+\}
+```{
+=Un saludo por cada nombre, en vertical y con un espacio de 8 dp tras cada uno
+~Todos los saludos en una fila horizontal
+~Solo el primer saludo de la lista
+~Un único saludo con todos los nombres unidos
+####`Column` apila en vertical y `Spacer` deja un hueco de 8 dp entre elementos.
+}
+
+::cf-orden-mod::[markdown]¿Qué efecto visual produce este modificador?
+```kotlin
+Text(
+    text \= "Hola",
+    modifier \= Modifier
+        .padding(16.dp)
+        .background(Color.Blue)
+)
+```{
+=El relleno queda fuera del fondo azul, que solo cubre el texto
+~El fondo azul cubre el texto y también los 16 dp de relleno
+~No se aplica el fondo porque `padding` va primero
+~No compila\: no se pueden encadenar modificadores
+####Los modificadores se aplican en el orden en que se encadenan. Con `background` antes que `padding`, el fondo sí ocuparía el relleno.
+}
+
+::cf-orden-mod2::[markdown]Con este código, ¿cómo se ve el texto?
+```kotlin
+Text(
+    text \= "Hola",
+    modifier \= Modifier
+        .background(Color.Blue)
+        .padding(16.dp)
+)
+```{
+=Con un fondo azul que ocupa el texto y los 16 dp de relleno
+~Con el relleno fuera del fondo, como un margen
+~Sin fondo azul
+~Con un borde azul de 16 dp
+####Al ir `background` antes, el relleno queda dentro del área pintada.
+}
+
+::cf-modifier-param::[markdown]¿Qué convención se recomienda para los composables propios respecto a `Modifier`?{
+=Aceptar un parámetro `modifier\: Modifier \= Modifier` y aplicarlo al elemento raíz
+~No aceptar modificadores para evitar usos incorrectos
+~Usar siempre un `Modifier` global compartido
+~Aplicar el modificador a todos los elementos hijos por separado
+####Así quien use el composable puede ajustar su tamaño, posición, etc.
+}
+
+::cf-margen::[markdown]En Compose no existe un modificador de margen. ¿Cómo se consigue ese efecto?{
+=Colocando `padding` antes de `background` o `border`
+~Con `Modifier.margin()`
+~Con `Modifier.offset()` siempre
+~Con `Spacer` obligatoriamente dentro del propio `Text`
+####El relleno aplicado antes de pintar el fondo se comporta como un margen.
+}
+
+::cf-recursos::[markdown]¿Qué función se usa para leer un texto definido en `res/values/strings.xml`?{
+=`stringResource(R.string.nombre)`
+~`getString(R.string.nombre)` directamente dentro de `Text`
+~`textResource(R.string.nombre)`
+~`painterResource(R.string.nombre)`
+####Guardar los textos en recursos permite traducir la app añadiendo otro `strings.xml` (por ejemplo `values-en`).
+}
+
+::cf-recursos-codigo::[markdown]En este código, ¿qué tipo de valor devuelve `dimensionResource(R.dimen.padding_medium)`?
+```kotlin
+Text(
+    text \= stringResource(R.string.hello),
+    color \= colorResource(R.color.primary),
+    modifier \= Modifier.padding(dimensionResource(R.dimen.padding_medium))
+)
+```{
+=Un `Dp`
+~Un `Int` en píxeles
+~Un `Color`
+~Un `String`
+####Por eso se puede pasar directamente a `padding`.
+}
+
+::cf-materialtheme::[markdown]¿Qué aplica el composable `MaterialTheme` a los componentes que contiene?{
+=Colores, tipografía y formas coherentes
+~Solo el modo oscuro
+~Solo las traducciones de los textos
+~Las rutas de navegación
+####Se accede a ellos con `MaterialTheme.colorScheme`, `MaterialTheme.typography` y `MaterialTheme.shapes`.
+}
+
+::cf-tema-uso::[markdown]¿Cómo se aplica el tema a la aplicación?
+```kotlin
+setContent \{
+    MyAppTheme \{
+        Greeting("Android")
+    \}
+\}
+```{
+=Envolviendo el contenido con el composable del tema
+~Llamando a `MyAppTheme.apply()` después de `setContent`
+~Declarando el tema en `AndroidManifest.xml` únicamente
+~Pasando el tema como modificador a `Greeting`
+####El tema envuelve al contenido y los componentes de dentro acceden a sus valores.
+}
+
+::cf-icons::[markdown]¿Qué ocurre actualmente con `Icons.Default.Favorite` en un proyecto nuevo?{
+=Hay que añadir la librería `material-icons-core`, porque ya no viene incluida con `material3`
+~Funciona siempre, forma parte de `material3`
+~Se ha eliminado y no se puede usar de ninguna manera
+~Hay que añadir `material-icons-extended`, que es la opción recomendada
+####La alternativa es usar Material Symbols como recursos con `painterResource`. `material-icons-extended` pesa mucho y no se mantiene.
+}
+
+::cf-asyncimage::[markdown]¿Cómo se carga una imagen a partir de una URL?{
+=Con una librería como Coil y su composable `AsyncImage`
+~Con `painterResource("https\://...")`
+~Con `Image(url \= ...)` de Compose
+~Con `stringResource` apuntando a la URL
+####`painterResource` solo carga imágenes de los recursos de la app.
+}
+
+::cf-preview::[markdown]¿Para qué sirve la anotación `@Preview`?{
+=Para previsualizar un composable en Android Studio sin ejecutar la app
+~Para ejecutar el composable en un hilo en segundo plano
+~Para marcar un composable como obsoleto
+~Para guardar el estado del composable
+####Se acompaña de `@Composable` y admite opciones como `showBackground`, `name`, `uiMode`, `widthDp` y `heightDp`.
+}
+
+::cf-preview-ui::[markdown]¿Qué hace esta previsualización?
+```kotlin
+@Preview(
+    showBackground \= true,
+    uiMode \= Configuration.UI_MODE_NIGHT_YES,
+    widthDp \= 320
+)
+@Composable
+fun GreetingPreview() \{
+    Greeting(name \= "World")
+\}
+```{
+=Muestra `Greeting` con fondo, en modo oscuro y con 320 dp de ancho
+~Muestra `Greeting` en modo claro y a pantalla completa
+~Ejecuta la app en un emulador con 320 dp
+~No funciona porque falta `heightDp`
+####`uiMode` indica el modo de interfaz (claro/oscuro).
+}
+
+::cf-align-codigo::[markdown]¿Qué hace este código?
+```kotlin
+Column(modifier \= Modifier.fillMaxWidth()) \{
+    Text(
+        text \= "Hola",
+        modifier \= Modifier.align(Alignment.CenterHorizontally)
+    )
+\}
+```{
+=Centra el texto horizontalmente dentro de la columna
+~Centra el texto verticalmente
+~Alinea el texto al final de la columna
+~No compila\: `align` no puede usarse en `Column`
+####Dentro de una `Column` solo se puede alinear horizontalmente.
+}
+
+::cf-arrangement::[markdown]¿Qué disposición deja exactamente el mismo espacio entre los elementos y en los extremos?{
+=`Arrangement.SpaceEvenly`
+~`Arrangement.SpaceBetween`
+~`Arrangement.SpaceAround`
+~`Arrangement.Center`
+####`SpaceBetween` no deja espacio en los extremos y `SpaceAround` deja la mitad en los extremos.
+}
+
+::cf-bias::[markdown]¿Qué posición representa `BiasAlignment(horizontalBias \= -1f, verticalBias \= 1f)`?{
+=Esquina inferior izquierda (inicio horizontal y final vertical)
+~Esquina superior derecha
+~Centro
+~Esquina inferior derecha
+####Los valores van de `-1f` (inicio) a `1f` (final), con `0f` en el centro.
+}
+
+::cf-size::[markdown]¿Qué hace `Modifier.size(48.dp)` sobre un `Text`?{
+=Fija el espacio que ocupa el composable en un cuadrado de 48 dp, sin cambiar el tamaño de la letra
+~Cambia el tamaño de la fuente a 48 dp
+~Cambia el tamaño de la fuente a 48 sp
+~Solo cambia la altura
+####El tamaño de la letra se cambia con `fontSize` o con `style`.
+}
+
+::cf-weight::[markdown]¿Para qué sirve `weight(1f)` dentro de una `Row` o `Column`?{
+=Para repartir el espacio sobrante entre elementos de forma proporcional
+~Para poner el texto en negrita
+~Para añadir una sombra
+~Para dar prioridad de clic al elemento
+}
+
+::cf-contenedores::[markdown]¿Cuáles de estos son composables de diseño para organizar elementos?{
+~%33.33333%`Column`
+~%33.33333%`Row`
+~%33.33333%`Box`
+~%-100%`Stack`
+~%-100%`LinearLayout`
+####`Column` en vertical, `Row` en horizontal y `Box` superpone elementos.
+}
+
+::cf-recursos-fn::[markdown]¿Cuáles de estas funciones permiten acceder a recursos en Compose?{
+~%25%`stringResource()`
+~%25%`colorResource()`
+~%25%`dimensionResource()`
+~%25%`painterResource()`
+~%-100%`layoutResource()`
+~%-100%`modifierResource()`
+}
+
+::cf-arrangement-opc::[markdown]¿Cuáles son opciones de `Arrangement`?{
+~%33.33333%`SpaceBetween`
+~%33.33333%`SpaceAround`
+~%33.33333%`SpaceEvenly`
+~%-100%`SpaceInside`
+~%-100%`FillWidth`
+}
+
+::cf-mod-estilo::[markdown]¿Cuáles de estos modificadores existen en Compose según los apuntes?{
+~%25%`clip`
+~%25%`rotate`
+~%25%`offset`
+~%25%`blur`
+~%-100%`margin`
+~%-100%`tint`
+}
+
+::cf-sh-anot::[markdown]Escribe la anotación (con la arroba) que se pone antes de una función para que sea componible.{
+=@Composable
+=Composable
+}
+
+::cf-sh-recomp::[markdown]¿Cómo se llama el proceso por el que una función componible se vuelve a ejecutar cuando cambian los datos de los que depende?{
+=recomposición
+=recomposicion
+=recomposición de la función
+=la recomposición
+}
+
+::cf-sh-sp::[markdown]¿En qué unidad se indica el tamaño de letra para que respete la configuración del usuario?{
+=sp
+####`sp` (scale-independent pixels), mientras que las dimensiones se miden en `dp`.
+}
+
+::cf-tf-mayus::[markdown]Por convención, el nombre de una función componible empieza por mayúscula.{T}
+
+::cf-tf-align::[markdown]`Modifier.align` puede usarse en cualquier composable, incluso fuera de `Column`, `Row` o `Box`.{F
+####Solo está disponible dentro de un contenedor.}
+
+::cf-tf-painter::[markdown]`painterResource` carga imágenes desde una URL de internet.{F
+####Solo carga recursos de la app; para URLs se usa una librería como Coil.}

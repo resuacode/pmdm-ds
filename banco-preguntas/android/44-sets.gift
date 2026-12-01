@@ -1,0 +1,244 @@
+// Banco de preguntas: Sets en Kotlin (docs/Android/1-sobre-kotlin/44-sets.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::set-concepto::[markdown]¿Qué caracteriza a un `Set` en Kotlin?{
+=Es una colección de elementos únicos, sin duplicados
+~Es una colección de pares clave-valor
+~Es una colección de tamaño fijo accesible por índice
+~Es una colección que siempre está ordenada
+}
+
+::set-code-dup::[markdown]¿Qué imprime este código?
+```kotlin
+val s \= setOf(1, 2, 2, 3, 3, 3)
+println(s)
+println(s.size)
+```{
+=`[1, 2, 3]` y después `3`
+~`[1, 2, 2, 3, 3, 3]` y después `6`
+~`[1, 2, 3]` y después `6`
+~Lanza una excepción por elementos repetidos
+####Si se pasan elementos repetidos, solo se guarda uno de cada.
+}
+
+::set-code-add::[markdown]¿Qué imprime este código?
+```kotlin
+val s \= mutableSetOf(1, 2, 3)
+println(s.add(3))
+println(s.add(4))
+```{
+=`false` y después `true`
+~`true` y después `true`
+~`true` y después `false`
+~`false` y después `false`
+####`add()` devuelve `false` si el elemento ya estaba en el conjunto.
+}
+
+::set-code-union::[markdown]¿Qué imprime este código?
+```kotlin
+val a \= setOf(1, 2, 3, 4)
+val b \= setOf(3, 4, 5)
+println(a union b)
+println(a intersect b)
+```{
+=`[1, 2, 3, 4, 5]` y después `[3, 4]`
+~`[3, 4]` y después `[1, 2, 3, 4, 5]`
+~`[1, 2, 3, 4, 3, 4, 5]` y después `[3, 4]`
+~`[1, 2, 5]` y después `[3, 4]`
+####`union` junta todos los elementos sin repetir; `intersect` deja los comunes.
+}
+
+::set-code-subtract::[markdown]¿Qué imprime este código?
+```kotlin
+val a \= setOf(1, 2, 3, 4)
+val b \= setOf(3, 4, 5)
+println(a subtract b)
+println(b subtract a)
+```{
+=`[1, 2]` y después `[5]`
+~`[5]` y después `[1, 2]`
+~`[1, 2, 5]` dos veces
+~`[3, 4]` dos veces
+####`subtract` devuelve los elementos del primer conjunto que no están en el segundo, por lo que no es conmutativa.
+}
+
+::set-code-simetrica::[markdown]¿Qué imprime este código?
+```kotlin
+val a \= setOf(1, 2, 3, 4)
+val b \= setOf(3, 4, 5)
+println((a union b) subtract (a intersect b))
+```{
+=[1, 2, 5]
+~[3, 4]
+~[1, 2, 3, 4, 5]
+~[1, 2]
+####Es la diferencia simétrica\: elementos que están en uno de los conjuntos pero no en ambos.
+}
+
+::set-code-containsall::[markdown]¿Qué imprime este código?
+```kotlin
+val a \= setOf(1, 2, 3)
+val b \= setOf(1, 2)
+println(a.containsAll(b))
+println(b.containsAll(a))
+```{
+=`true` y después `false`
+~`false` y después `true`
+~`true` y después `true`
+~`false` y después `false`
+####`containsAll` comprueba si el conjunto contiene todos los elementos de otra colección.
+}
+
+::set-code-anynone::[markdown]¿Qué imprime este código?
+```kotlin
+val pares \= setOf(2, 4, 6)
+val impares \= setOf(1, 3, 5)
+println(pares.none \{ it in impares \})
+println(pares.any \{ it in impares \})
+```{
+=`true` y después `false`
+~`false` y después `true`
+~`true` y después `true`
+~`false` y después `false`
+####Los conjuntos son disjuntos\: `none` es true y `any` es false.
+}
+
+::set-code-solo-lectura::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val s \= setOf(1, 2)
+s.add(3)
+```{
+=No compila\: un `Set` creado con `setOf` es de solo lectura
+~Compila y devuelve `true`
+~Compila y lanza una excepción
+~Compila, pero `add` no hace nada
+####Hace falta `mutableSetOf()`.
+}
+
+::set-code-mutable::[markdown]¿Qué imprime este código?
+```kotlin
+val s \= mutableSetOf(1, 2, 3, 4, 5)
+s.add(6)
+s.add(3)
+s.remove(1)
+println(s)
+```{
+=[2, 3, 4, 5, 6]
+~[1, 2, 3, 3, 4, 5, 6]
+~[2, 3, 3, 4, 5, 6]
+~[1, 2, 3, 4, 5, 6]
+####El 3 ya existía y no se duplica; el 1 se elimina.
+}
+
+::set-repetidos::[markdown]¿Cuántos elementos tiene `setOf(1, 1, 2)`?{
+=2
+~3
+~1
+~0
+####Solo se guarda uno de cada elemento repetido.
+}
+
+::set-acceso::[markdown]¿Qué función se usa para comprobar si un elemento está en un `Set`?{
+=`contains()`
+~`indexOf()`
+~`has()`
+~`find()`
+####Ejemplo\: `numeros.contains(3)`.
+}
+
+::set-add-false::[markdown]¿Qué devuelve `add()` en un `MutableSet` cuando el elemento ya estaba?{
+=`false`
+~`true`
+~`null`
+~Lanza una excepción
+}
+
+::set-simetrica::[markdown]¿Cómo se obtiene la diferencia simétrica de dos conjuntos con las funciones del apunte?{
+=Combinando las otras\: `(a union b) subtract (a intersect b)`
+~Con la función `symmetric()`
+~Con `a subtract b` únicamente
+~Con `a containsAll b`
+####No tiene una función propia.
+}
+
+::set-union::[markdown]¿Qué devuelve `union` aplicada a dos conjuntos?{
+=Un `Set` con todos los elementos de los dos conjuntos, sin repetir
+~Un `Set` con solo los elementos comunes
+~Un `Set` con los elementos del primero que no están en el segundo
+~Una lista con los elementos duplicados
+}
+
+::set-disjuntos::[markdown]¿Qué expresión comprueba que dos conjuntos `a` y `b` no tienen ningún elemento en común?{
+=`a.none \{ it in b \}`
+~`a.any \{ it in b \}`
+~`a.containsAll(b)`
+~`a.isEmpty()`
+####Son disjuntos cuando ningún elemento de `a` está en `b`.
+}
+
+::set-infija::[markdown]¿Qué significa que `union` se pueda llamar como `a union b`?{
+=Que se puede usar en notación infija, equivalente a `a.union(b)`
+~Que devuelve siempre un `Boolean`
+~Que solo funciona con conjuntos de enteros
+~Que modifica el conjunto `a`
+}
+
+::set-m-ops::[markdown]¿Cuáles de estas funciones son operaciones de conjuntos del apunte?{
+~%33.33333%`union`
+~%33.33333%`intersect`
+~%33.33333%`subtract`
+~%-100%`merge`
+~%-100%`concat`
+}
+
+::set-m-comprob::[markdown]¿Cuáles de estas funciones sirven para hacer comprobaciones sobre un `Set`?{
+~%33.33333%`containsAll()`
+~%33.33333%`isEmpty()`
+~%33.33333%`contains()`
+~%-100%`isUnique()`
+~%-100%`toIndex()`
+}
+
+::set-m-ciertas::[markdown]¿Cuáles de estas afirmaciones sobre los `Set` son ciertas?{
+~%33.33333%No admiten elementos duplicados
+~%33.33333%Con `setOf()` son de solo lectura
+~%33.33333%Con `mutableSetOf()` se pueden añadir elementos
+~%-100%Con `setOf()` se pueden añadir elementos con `add()`
+}
+
+::set-m-devuelven-set::[markdown]¿Cuáles de estas funciones devuelven un `Set`?{
+~%33.33333%`union`
+~%33.33333%`intersect`
+~%33.33333%`subtract`
+~%-100%`containsAll`
+~%-100%`isEmpty`
+####`containsAll` e `isEmpty` devuelven un `Boolean`.
+}
+
+::set-sh-mutable::[markdown]Escribe el nombre de la función para crear un `Set` mutable (sin paréntesis).{
+=mutableSetOf
+=mutableSetOf()
+}
+
+::set-sh-contains::[markdown]Escribe el nombre de la función que comprueba si un `Set` contiene un elemento concreto (sin paréntesis).{
+=contains
+=contains()
+}
+
+::set-sh-intersect::[markdown]Escribe el nombre de la función que devuelve los elementos comunes de dos conjuntos.{
+=intersect
+=intersect()
+}
+
+::set-sh-isempty::[markdown]Escribe el nombre de la función que comprueba si un `Set` está vacío (sin paréntesis).{
+=isEmpty
+=isEmpty()
+}
+
+::set-tf-dup::[markdown]Un `Set` puede contener elementos duplicados.{F
+####Solo contiene elementos únicos.}
+
+::set-tf-add::[markdown]En un `MutableSet`, `add()` devuelve `false` si el elemento ya existía.{T}
+
+::set-tf-union::[markdown]`union` devuelve únicamente los elementos que están en los dos conjuntos.{F
+####Eso es `intersect`; `union` devuelve todos los elementos de ambos.}

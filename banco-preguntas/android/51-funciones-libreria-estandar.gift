@@ -1,0 +1,313 @@
+// Banco de preguntas: Funciones útiles de la librería estándar (docs/Android/1-sobre-kotlin/51-funciones-libreria-estandar.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::std-ornull::[markdown]¿Qué significa el sufijo `OrNull` en funciones como `toIntOrNull()`?{
+=Que en lugar de lanzar una excepción cuando falla, devuelve `null`
+~Que la función devuelve siempre `null`
+~Que la función solo se puede usar con valores nulables
+~Que la función lanza una excepción solo si el valor es `null`
+####Se usa cuando el fallo es algo normal y esperable, como que el usuario escriba letras en un campo numérico.
+}
+
+::std-code-toint::[markdown]¿Qué imprime este código?
+```kotlin
+println("hola".toIntOrNull())
+```{
+=null
+~0
+~Lanza una `NumberFormatException`
+~No compila
+####El texto no es un número, así que devuelve `null` en lugar de lanzar excepción.
+}
+
+::std-code-elvis::[markdown]¿Qué imprime este código?
+```kotlin
+val c \= "abc".toIntOrNull() ?\: 0
+println(c)
+```{
+=0
+~null
+~abc
+~Lanza una excepción
+####`toIntOrNull()` da `null` y el elvis aporta el valor por defecto.
+}
+
+::std-code-getor::[markdown]¿Qué imprime este código?
+```kotlin
+val stock \= mapOf("manzanas" to 5)
+println(stock.getOrDefault("peras", 0) + stock.getOrElse("manzanas") \{ 100 \})
+```{
+=5
+~100
+~105
+~0
+####"peras" no existe y da 0; "manzanas" existe y da 5, así que la lambda de `getOrElse` no se ejecuta.
+}
+
+::std-code-getorput::[markdown]¿Qué imprime este código?
+```kotlin
+val cache \= mutableMapOf<Int, String>()
+cache.getOrPut(1) \{
+    println("Buscando")
+    "Ana"
+\}
+val u \= cache.getOrPut(1) \{
+    println("Buscando")
+    "Luis"
+\}
+println(u)
+```{
+=`Buscando` una sola vez y después `Ana`
+~`Buscando` dos veces y después `Luis`
+~`Buscando` una sola vez y después `Luis`
+~Solo `Ana`
+####La primera vez se ejecuta la lambda y se guarda "Ana"; la segunda ya existe la clave y se devuelve sin ejecutar la lambda.
+}
+
+::std-code-isnull::[markdown]¿Qué imprime este código?
+```kotlin
+val a\: String? \= null
+val b \= "   "
+println(a.isNullOrEmpty())
+println(b.isNullOrEmpty())
+println(b.isNullOrBlank())
+```{
+=`true`, `false` y `true`
+~`true`, `true` y `true`
+~`false`, `false` y `true`
+~`true`, `false` y `false`
+####`b` no está vacío (tiene espacios) pero sí está en blanco.
+}
+
+::std-code-orempty::[markdown]¿Qué imprime este código?
+```kotlin
+val n\: String? \= null
+println("[" + n.orEmpty() + "]" + "  ".ifBlank \{ "vacío" \})
+```{
+=[]vacío
+~[null]vacío
+~[]  
+~Lanza una excepción
+####`orEmpty()` convierte `null` en `""` e `ifBlank` sustituye la cadena de espacios por el resultado de la lambda.
+}
+
+::std-code-takeif::[markdown]¿Qué imprime este código?
+```kotlin
+val n \= 42
+println(n.takeIf \{ it > 100 \})
+println(n.takeUnless \{ it > 100 \})
+```{
+=`null` y después `42`
+~`42` y después `null`
+~`false` y después `true`
+~`null` y después `null`
+####`takeIf` devuelve el valor si cumple la condición (no la cumple, `null`); `takeUnless` hace lo contrario.
+}
+
+::std-code-cadena::[markdown]¿Qué imprime este código?
+```kotlin
+val textoEdad \= "150"
+val edad \= textoEdad
+    .toIntOrNull()
+    ?.takeIf \{ it in 0..120 \}
+    ?\: 18
+println(edad)
+```{
+=18
+~150
+~null
+~Lanza una excepción
+####150 es un número válido, pero `takeIf` lo convierte en `null` por no estar entre 0 y 120; el elvis aplica el 18.
+}
+
+::std-code-partition::[markdown]¿Qué imprime este código?
+```kotlin
+val entradas \= listOf("4", "hola", "15", "8")
+val numeros \= entradas.mapNotNull \{ it.toIntOrNull() \}
+val (pequenos, grandes) \= numeros.partition \{ it < 10 \}
+println(pequenos)
+println(grandes)
+```{
+=`[4, 8]` y después `[15]`
+~`[4, 15, 8]` y después `[]`
+~`[4, 8, hola]` y después `[15]`
+~`[15]` y después `[4, 8]`
+####`mapNotNull` deja [4, 15, 8] y `partition` separa los que cumplen `it < 10` de los que no.
+}
+
+::std-code-repeat::[markdown]¿Qué imprime este código?
+```kotlin
+repeat(3) \{
+    print(it)
+\}
+```{
+=012
+~123
+~3
+~000
+####Dentro de `repeat`, `it` es el número de vuelta, empezando por 0.
+}
+
+::std-code-buildlist::[markdown]¿Qué imprime este código?
+```kotlin
+val admin \= false
+val menu \= buildList \{
+    add("Inicio")
+    add("Perfil")
+    if (admin) \{
+        add("Administración")
+    \}
+\}
+println(menu)
+```{
+=[Inicio, Perfil]
+~[Inicio, Perfil, Administración]
+~[]
+~No compila\: `add` no existe dentro de `buildList`
+####Como `admin` es `false`, no se añade la última opción.
+}
+
+::std-code-runcatching::[markdown]¿Qué imprime este código?
+```kotlin
+val r \= runCatching \{ "abc".toInt() \}
+println(r.getOrDefault(0))
+```{
+=0
+~null
+~abc
+~Lanza una `NumberFormatException`
+####`runCatching` captura la excepción y `getOrDefault` aporta el valor por defecto.
+}
+
+::std-code-check::[markdown]Dada esta función, ¿qué excepción se lanza al llamar a `retirar(50.0, 80.0)`?
+```kotlin
+fun retirar(saldo\: Double, cantidad\: Double)\: Double \{
+    require(cantidad > 0) \{ "La cantidad debe ser positiva" \}
+    check(saldo >\= cantidad) \{ "Saldo insuficiente" \}
+    return saldo - cantidad
+\}
+```{
+=`IllegalStateException` con el mensaje "Saldo insuficiente"
+~`IllegalArgumentException` con el mensaje "Saldo insuficiente"
+~`IllegalStateException` con el mensaje "La cantidad debe ser positiva"
+~Ninguna\: devuelve -30.0
+####`require` pasa (80 > 0), pero `check` falla porque 50 < 80, y `check` lanza `IllegalStateException`.
+}
+
+::std-code-require::[markdown]Dada esta función, ¿qué excepción se lanza al llamar a `retirar(50.0, -5.0)`?
+```kotlin
+fun retirar(saldo\: Double, cantidad\: Double)\: Double \{
+    require(cantidad > 0) \{ "La cantidad debe ser positiva" \}
+    check(saldo >\= cantidad) \{ "Saldo insuficiente" \}
+    return saldo - cantidad
+\}
+```{
+=`IllegalArgumentException` con el mensaje "La cantidad debe ser positiva"
+~`IllegalStateException` con el mensaje "Saldo insuficiente"
+~`IllegalStateException` con el mensaje "La cantidad debe ser positiva"
+~Ninguna\: devuelve 55.0
+####`require` comprueba los argumentos y lanza `IllegalArgumentException`.
+}
+
+::std-code-maxby::[markdown]¿Qué imprime este código?
+```kotlin
+data class Alumno(val nombre\: String, val nota\: Double)
+val clase \= listOf(Alumno("Ana", 8.5), Alumno("Luis", 4.0), Alumno("Marta", 9.2))
+println(clase.maxByOrNull \{ it.nota \}?.nombre)
+```{
+=Marta
+~9.2
+~Alumno(nombre\=Marta, nota\=9.2)
+~Ana
+####`maxByOrNull` devuelve el alumno con la nota más alta y luego se toma su nombre.
+}
+
+::std-orelse-default::[markdown]¿Qué diferencia hay entre `getOrDefault` y `getOrElse`?{
+=`getOrDefault` recibe directamente el valor por defecto y `getOrElse` una lambda que lo calcula solo si hace falta
+~`getOrDefault` lanza una excepción si no existe la clave y `getOrElse` no
+~`getOrElse` devuelve `null` y `getOrDefault` no
+~No hay ninguna diferencia
+####La lambda de `getOrElse` es útil cuando calcular el valor por defecto es costoso.
+}
+
+::std-lambda-mensaje::[markdown]¿Por qué el mensaje de `require` y `check` se escribe dentro de una lambda?{
+=Para que el mensaje solo se construya cuando la comprobación falla
+~Porque Kotlin no permite pasar textos directamente
+~Para que el mensaje se pueda traducir
+~Para que la excepción sea de otro tipo
+####Las lambdas permiten retrasar un cálculo hasta que hace falta.
+}
+
+::std-m-ornull::[markdown]¿Cuáles de estas funciones existen en la librería estándar con sufijo `OrNull`?{
+~%25%`toIntOrNull()`
+~%25%`firstOrNull()`
+~%25%`maxOrNull()`
+~%25%`getOrNull()`
+~%-100%`addOrNull()`
+~%-100%`sizeOrNull()`
+}
+
+::std-m-vacios::[markdown]¿Cuáles de estas funciones devuelven un valor sustituto cuando el valor es `null` o está vacío?{
+~%33.33333%`orEmpty()`
+~%33.33333%`ifEmpty \{ \}`
+~%33.33333%`ifBlank \{ \}`
+~%-100%`repeat()`
+~%-100%`partition \{ \}`
+}
+
+::std-m-validar::[markdown]¿Cuáles de estas funciones sirven para comprobar datos y lanzar una excepción con un mensaje si no son válidos?{
+~%25%`require`
+~%25%`check`
+~%25%`requireNotNull`
+~%25%`error`
+~%-100%`validate`
+~%-100%`ensure`
+}
+
+::std-m-colecciones::[markdown]¿Cuáles de estas funciones de colecciones reciben una lambda?{
+~%25%`mapNotNull \{ \}`
+~%25%`partition \{ \}`
+~%25%`maxByOrNull \{ \}`
+~%25%`associateBy \{ \}`
+~%-100%`filterNotNull()`
+~%-100%`distinct()`
+####`filterNotNull()` no recibe lambda.
+}
+
+::std-m-build::[markdown]¿Cuáles de estas funciones construyen un resultado de solo lectura paso a paso dentro de una lambda?{
+~%33.33333%`buildString`
+~%33.33333%`buildList`
+~%33.33333%`buildMap`
+~%-100%`buildArray`
+~%-100%`buildText`
+}
+
+::std-sh-ornull::[markdown]Escribe el sufijo que se añade al nombre de muchas funciones para que devuelvan `null` en lugar de lanzar una excepción.{
+=OrNull
+=ornull
+}
+
+::std-sh-repeat::[markdown]Escribe el nombre de la función que ejecuta una lambda un número determinado de veces (sin paréntesis).{
+=repeat
+=repeat()
+####Ejemplo\: `repeat(3) \{ println(it) \}`.
+}
+
+::std-sh-error::[markdown]Escribe el nombre de la función que lanza siempre una `IllegalStateException` y se usa a menudo detrás de un elvis (sin paréntesis).{
+=error
+=error()
+####Ejemplo\: `buscarUsuario(id) ?\: error("No existe")`.
+}
+
+::std-sh-require::[markdown]Escribe el nombre de la función que comprueba los argumentos de una función y lanza `IllegalArgumentException` (sin paréntesis).{
+=require
+=require()
+}
+
+::std-tf-getorelse::[markdown]La lambda de `getOrElse` solo se ejecuta si de verdad hace falta el valor por defecto.{T}
+
+::std-tf-runcatching::[markdown]Dentro de una corrutina es siempre recomendable usar `runCatching` en lugar de `try-catch`.{F
+####`runCatching` captura también la `CancellationException` con la que se cancelan las corrutinas; es preferible un `try-catch` que capture solo las excepciones esperadas.}
+
+::std-tf-require::[markdown]`require` lanza una `IllegalStateException` cuando la condición es `false`.{F
+####Lanza `IllegalArgumentException`; `check` es la que lanza `IllegalStateException`.}

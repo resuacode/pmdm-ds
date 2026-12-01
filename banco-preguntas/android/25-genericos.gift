@@ -1,0 +1,251 @@
+// Banco de preguntas: Genéricos (docs/Android/1-sobre-kotlin/25-genericos.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::gen-para-que::[markdown]¿Qué permiten los genéricos?{
+=Escribir clases, funciones e interfaces reutilizables que trabajan con distintos tipos de datos
+~Convertir automáticamente cualquier tipo a `String`
+~Evitar el uso de tipos en el código
+~Heredar de varias clases a la vez
+}
+
+::gen-sintaxis-clase::[markdown]¿Cómo se declara una clase genérica con un parámetro de tipo `T`?{
+=`class Caja<T>`
+~`class Caja(T)`
+~`class<T> Caja`
+~`class Caja[T]`
+####Los parámetros de tipo van entre `<>` tras el nombre.
+}
+
+::gen-sintaxis-fun::[markdown]¿Cuál es la declaración correcta de una función genérica?{
+=`fun <T> imprimirElemento(elemento\: T)`
+~`fun imprimirElemento<T>(elemento\: T)`
+~`fun imprimirElemento(elemento\: <T>)`
+~`generic fun imprimirElemento(elemento\: T)`
+####En las funciones, `<T>` va entre `fun` y el nombre.
+}
+
+::gen-inferencia::[markdown]En `val cajaEntero \= Caja(10)`, ¿de qué tipo infiere Kotlin la variable?{
+=`Caja<Int>`
+~`Caja<Any>`
+~`Caja<T>`
+~No lo infiere\: hay que escribir `Caja<Int>(10)`
+####El tipo `T` se deduce del argumento.
+}
+
+::gen-caja-salida::[markdown]¿Qué imprime este código?
+```kotlin
+class Caja<T>(val contenido\: T) \{
+    fun obtenerContenido()\: T \{
+        return contenido
+    \}
+\}
+fun main() \{
+    val c \= Caja("Hola")
+    println(c.obtenerContenido().length)
+\}
+```{
+=`4`
+~`Hola`
+~Error de compilación\: `T` no tiene `length`
+~`1`
+####`c` es `Caja<String>`, así que `obtenerContenido()` devuelve un `String`.
+}
+
+::gen-caja-error::[markdown]¿Qué ocurre con este código?
+```kotlin
+class Caja<T>(val contenido\: T) \{
+    fun obtenerContenido()\: T \{
+        return contenido
+    \}
+\}
+fun main() \{
+    val c \= Caja(10)
+    val s\: String \= c.obtenerContenido()
+\}
+```{
+=Error de compilación\: `obtenerContenido()` devuelve `Int`, no `String`
+~Se convierte automáticamente a `String`
+~Lanza una excepción en ejecución
+~Compila sin problemas
+####Los genéricos aportan seguridad de tipos en tiempo de compilación.
+}
+
+::gen-funcion-salida::[markdown]¿Qué imprime este código?
+```kotlin
+fun <T> imprimirElemento(elemento\: T) \{
+    println(elemento)
+\}
+fun main() \{
+    imprimirElemento(10)
+    imprimirElemento("Hola")
+\}
+```{
+=`10` y `Hola`, en líneas distintas
+~Error de compilación\: la función no puede recibir `Int` y `String`
+~Solo `10`
+~`T` y `T`
+####La función se instancia con un tipo distinto en cada llamada.
+}
+
+::gen-interfaz::[markdown]¿Qué imprime este código?
+```kotlin
+interface Contenedor<T> \{
+    fun obtenerContenido()\: T
+\}
+class Caja<T>(val contenido\: T) \: Contenedor<T> \{
+    override fun obtenerContenido()\: T \= contenido
+\}
+fun main() \{
+    val c\: Contenedor<Int> \= Caja(7)
+    println(c.obtenerContenido() + 1)
+\}
+```{
+=`8`
+~`7`
+~`71`
+~Error de compilación
+####`Contenedor<Int>` devuelve un `Int`, por lo que se puede sumar.
+}
+
+::gen-restriccion-sintaxis::[markdown]¿Cómo se restringe `T` para que solo acepte subtipos de `Number`?{
+=`<T \: Number>`
+~`<T extends Number>`
+~`<T \= Number>`
+~`<T in Number>`
+####Se usa `\:` en la declaración del parámetro de tipo.
+}
+
+::gen-sumar::[markdown]¿Qué imprime este código?
+```kotlin
+fun <T \: Number> sumar(a\: T, b\: T)\: Double \{
+    return a.toDouble() + b.toDouble()
+\}
+fun main() \{
+    println(sumar(1, 2))
+\}
+```{
+=`3.0`
+~`3`
+~`12`
+~Error de compilación
+####Devuelve un `Double`, por eso se imprime `3.0`.
+}
+
+::gen-sumar-string::[markdown]¿Qué ocurre al llamar a `sumar("a", "b")` con `fun <T \: Number> sumar(a\: T, b\: T)\: Double`?{
+=Error de compilación\: `String` no es subtipo de `Number`
+~Devuelve `0.0`
+~Devuelve `"ab"`
+~Lanza una excepción en ejecución
+}
+
+::gen-no-mas::[markdown]¿Por qué dentro de `fun <T \: Number> sumar(a\: T, b\: T)` no se puede escribir `a + b`?{
+=Porque `Number` no define el operador `+`
+~Porque `T` es siempre `String`
+~Porque las funciones genéricas no admiten operadores
+~Porque `Double` no tiene `+`
+####La restricción solo garantiza los métodos de `Number`, como `toDouble()`.
+}
+
+::gen-out::[markdown]¿Qué indica el modificador `out` en `interface Productor<out T>`?{
+=Que `T` solo se usa en posiciones de salida (valores de retorno)
+~Que `T` solo se usa como parámetro de entrada
+~Que `T` puede ser cualquier tipo, incluso `null`
+~Que la interfaz no puede implementarse
+####Covarianza\: el tipo se **produce**.
+}
+
+::gen-in::[markdown]¿Qué indica el modificador `in` en `interface Consumidor<in T>`?{
+=Que `T` solo se usa en posiciones de entrada (parámetros de métodos)
+~Que `T` solo se usa como valor de retorno
+~Que `T` es un tipo interno al módulo
+~Que `T` debe ser `Int`
+####Contravarianza\: el tipo se **consume**.
+}
+
+::gen-covarianza::[markdown]Dado `interface Productor<out T>`, ¿qué asignación es válida?
+```kotlin
+val pInt\: Productor<Int> \= TODO()
+val pNum\: Productor<Number> \= pInt
+```{
+=La asignación compila\: `Productor<Int>` es un subtipo de `Productor<Number>`
+~Error de compilación\: los tipos genéricos son invariantes
+~Compila, pero lanza una excepción en ejecución
+~Solo compila si se escribe `pInt as Productor<Number>`
+####Gracias a `out`, un productor de `Int` puede usarse donde se espera un productor de `Number`.
+}
+
+::gen-contravarianza::[markdown]Dado `interface Consumidor<in T>`, ¿qué asignación es válida?
+```kotlin
+val cNum\: Consumidor<Number> \= TODO()
+val cInt\: Consumidor<Int> \= cNum
+```{
+=Compila\: un consumidor de `Number` sirve para consumir `Int`
+~Error de compilación\: `Consumidor<Number>` no es subtipo de `Consumidor<Int>`
+~Solo compila si se declara con `out`
+~Lanza una excepción en ejecución
+####Con `in` la relación de subtipos se invierte.
+}
+
+::gen-list-out::[markdown]¿Por qué una `List<Int>` de Kotlin puede usarse donde se espera una `List<Number>`?{
+=Porque `List<out E>` es covariante\: solo produce elementos
+~Porque `Int` y `Number` son el mismo tipo
+~Porque las listas no son genéricas
+~Porque Kotlin convierte los elementos automáticamente
+}
+
+::gen-donde::[markdown]¿Dónde pueden usarse genéricos en Kotlin?{
+~%33.33333%En clases
+~%33.33333%En funciones
+~%33.33333%En interfaces
+~%-100%Solo en funciones
+~%-100%Solo en clases de datos
+}
+
+::gen-ventajas::[markdown]¿Qué aportan los genéricos al código?{
+~%33.33333%Reutilización
+~%33.33333%Flexibilidad
+~%33.33333%Seguridad de tipos en compilación
+~%-100%Ejecución más rápida siempre
+~%-100%Eliminación de la necesidad de declarar tipos de retorno
+}
+
+::gen-sumar-llamadas::[markdown]Con `fun <T \: Number> sumar(a\: T, b\: T)\: Double`, ¿qué llamadas compilan?{
+~%50%`sumar(1, 2)`
+~%50%`sumar(1.5, 2.5)`
+~%-100%`sumar("a", "b")`
+~%-100%`sumar(true, false)`
+####Solo los subtipos de `Number` son válidos.
+}
+
+::gen-number-metodos::[markdown]Dentro de `fun <T \: Number> f(x\: T)`, ¿qué se puede llamar sobre `x`?{
+~%50%`x.toInt()`
+~%50%`x.toDouble()`
+~%-100%`x + x`
+~%-100%`x.length`
+####Solo están disponibles los miembros de `Number`.
+}
+
+::gen-varianza-salida::[markdown]Escribe el modificador de varianza que se usa cuando el tipo solo se produce (valores de retorno).{
+=out
+}
+
+::gen-varianza-entrada::[markdown]Escribe el modificador de varianza que se usa cuando el tipo solo se consume (parámetros).{
+=in
+}
+
+::gen-convencion::[markdown]Por convención, ¿qué letra mayúscula se usa habitualmente para el parámetro de tipo genérico? (como en `Caja<_>`){
+=T
+}
+
+::gen-covarianza-nombre::[markdown]¿Cómo se llama la propiedad que hace que `Productor<Int>` sea un subtipo de `Productor<Number>` al usar `out`? (una palabra){
+=covarianza
+=covariante
+=covariance
+}
+
+::gen-vf-restriccion::[markdown]La restricción `T \: Number` permite escribir `a + b` con dos valores de tipo `T`.{F
+####`Number` no define `+`.}
+
+::gen-vf-mismo-tipo::[markdown]Una misma clase genérica `Caja<T>` se puede instanciar con `Int` y con `String`.{T}
+
+::gen-vf-in-out::[markdown]`in` y `out` se usan para especificar la varianza de los parámetros de tipo.{T}

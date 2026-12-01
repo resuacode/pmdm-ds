@@ -1,0 +1,220 @@
+// Banco de preguntas: Arrays en Kotlin (docs/Android/1-sobre-kotlin/41-arrays.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::arr-tamano-fijo::[markdown]¿Qué característica define a los arrays de Kotlin?{
+=Tienen un tamaño fijo\: no se pueden añadir ni quitar elementos
+~Solo pueden contener números
+~Son inmutables\: no se puede cambiar ningún elemento
+~Pueden crecer automáticamente al asignar un índice nuevo
+####Se puede modificar el valor de cada posición, pero no el número de posiciones.
+}
+
+::arr-indice::[markdown]¿Qué devuelve `numeros[0]` en `val numeros \= arrayOf(7, 8, 9)`?{
+=7
+~8
+~0
+~9
+####Los índices empiezan en 0.
+}
+
+::arr-code-mod::[markdown]¿Qué imprime este código?
+```kotlin
+val a \= arrayOf(1, 2, 3)
+a[0] \= 10
+println(a[0] + a[2])
+```{
+=13
+~4
+~12
+~11
+####Tras la modificación el array es `[10, 2, 3]`\: 10 + 3 \= 13.
+}
+
+::arr-code-intarray::[markdown]¿Qué imprime este código?
+```kotlin
+val c \= IntArray(5) \{ i -> i * i \}
+println(c[3])
+```{
+=9
+~3
+~6
+~16
+####El array es `[0, 1, 4, 9, 16]`; el elemento de índice 3 es 9.
+}
+
+::arr-code-add::[markdown]¿Qué ocurre al intentar compilar este código?
+```kotlin
+val a \= arrayOf(1, 2, 3)
+a.add(4)
+```{
+=No compila\: los arrays no tienen una función `add` porque su tamaño es fijo
+~Compila y el array pasa a tener 4 elementos
+~Compila y lanza una excepción al ejecutarse
+~Compila, pero `add` no hace nada
+####Para poder añadir elementos hay que usar una lista mutable (`mutableListOf`).
+}
+
+::arr-code-indexof::[markdown]¿Qué imprime este código?
+```kotlin
+val a \= arrayOf(3, 6, 9)
+println(a.size + a.indexOf(9))
+```{
+=5
+~3
+~6
+~4
+####`size` vale 3 e `indexOf(9)` devuelve la posición 2\: 3 + 2 \= 5.
+}
+
+::arr-code-val::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val a \= arrayOf(1, 2, 3)
+a[1] \= 5
+a \= arrayOf(4, 5, 6)
+```{
+=Falla la tercera línea\: una `val` no se puede reasignar, aunque sí se puede modificar una posición
+~Falla la segunda línea\: los arrays no se pueden modificar
+~Falla la segunda y la tercera línea
+~Compila sin problemas
+####La referencia es `val` (no cambia), pero el contenido del array sí es modificable.
+}
+
+::arr-code-foreach::[markdown]¿Qué imprime este código?
+```kotlin
+val a \= intArrayOf(1, 2, 3)
+var suma \= 0
+a.forEach \{ suma +\= it \}
+println(suma)
+```{
+=6
+~3
+~123
+~0
+####`forEach` recorre los tres elementos y los va sumando\: 1 + 2 + 3.
+}
+
+::arr-tipo-double::[markdown]¿Qué tipo de array crea `doubleArrayOf(1.0, 2.0)`?{
+=`DoubleArray`
+~`Array<Double>`
+~`List<Double>`
+~`FloatArray`
+####Los arrays de tipos primitivos son `IntArray`, `DoubleArray`, `BooleanArray`...
+}
+
+::arr-primitivos-ventaja::[markdown]¿Qué ventaja tiene `IntArray` frente a `Array<Int>`?{
+=Evita almacenar cada número como un objeto, lo que mejora el rendimiento
+~Permite cambiar su tamaño
+~Permite guardar números y textos a la vez
+~Tiene más funciones que una lista
+####Equivale al `int[]` de Java.
+}
+
+::arr-java::[markdown]¿A qué tipo de Java equivale un `IntArray` de Kotlin?{
+=`int[]`
+~`Integer[]`
+~`List<Integer>`
+~`ArrayList`
+}
+
+::arr-crear-calculado::[markdown]¿Qué expresión crea un array de 5 enteros calculando cada elemento con una lambda?{
+=`IntArray(5) \{ i -> i * 2 \}`
+~`intArrayOf(5) \{ i -> i * 2 \}`
+~`arrayOf(5) \{ i * 2 \}`
+~`IntArray \{ 5 -> i * 2 \}`
+####El constructor recibe el tamaño y una lambda que calcula el valor de cada índice.
+}
+
+::arr-cuando::[markdown]¿Cuándo se recomienda usar arrays en lugar de listas en Kotlin?{
+=En casos concretos, como mejorar el rendimiento con tipos primitivos o usar APIs que los requieren
+~Siempre, porque son más modernos
+~Cuando necesitamos añadir y quitar elementos
+~Nunca, no existen en Kotlin
+####En general se usan mucho más las listas.
+}
+
+::arr-for::[markdown]¿Qué hace `for (numero in numeros) \{ println(numero) \}` con un array?{
+=Imprime cada elemento del array en orden
+~Imprime solo el último elemento
+~Imprime los índices del array
+~No compila\: hay que usar `forEach`
+####Se puede recorrer con `for` o con `forEach`.
+}
+
+::arr-modificar::[markdown]Con `val numeros \= arrayOf(1, 2, 3)`, ¿qué se puede hacer?{
+=Cambiar el valor de una posición, por ejemplo `numeros[0] \= 10`
+~Añadir un cuarto elemento con `numeros[3] \= 4`
+~Eliminar el último elemento
+~Cambiar el array por otro con `numeros \= arrayOf(4)`
+####El tamaño es fijo y la `val` no se puede reasignar, pero cada posición sí se puede modificar.
+}
+
+::arr-contains::[markdown]¿Qué función comprueba si un array contiene un elemento?{
+=`contains`
+~`has`
+~`includes`
+~`exists`
+####Ejemplo\: `numeros.contains(3)`.
+}
+
+::arr-m-primitivos::[markdown]¿Cuáles de estos son arrays de tipos primitivos de Kotlin?{
+~%33.33333%`IntArray`
+~%33.33333%`DoubleArray`
+~%33.33333%`BooleanArray`
+~%-100%`NumberArray`
+~%-100%`ObjectArray`
+}
+
+::arr-m-ops::[markdown]¿Qué operaciones se pueden hacer sobre un array según el apunte?{
+~%33.33333%`size`
+~%33.33333%`contains`
+~%33.33333%`indexOf`
+~%-100%`add`
+~%-100%`remove`
+####`add` y `remove` no existen porque el tamaño es fijo.
+}
+
+::arr-m-ciertas::[markdown]¿Cuáles de estas afirmaciones sobre los arrays son correctas?{
+~%33.33333%Tienen un tamaño fijo
+~%33.33333%Se accede a sus elementos con `[]`
+~%33.33333%Se puede modificar el valor de cada posición
+~%-100%Se les pueden añadir elementos con `add()`
+}
+
+::arr-m-recorrer::[markdown]¿Qué formas de recorrer un array menciona el apunte?{
+~%50%Un bucle `for`
+~%50%La función `forEach()`
+~%-100%La función `loop()`
+~%-100%La función `each()`
+}
+
+::arr-sh-arrayof::[markdown]Escribe el nombre de la función que crea un array a partir de sus valores (sin paréntesis).{
+=arrayOf
+=arrayOf()
+####Ejemplo\: `arrayOf(1, 2, 3)`.
+}
+
+::arr-sh-size::[markdown]Escribe el nombre de la propiedad que devuelve el número de elementos de un array.{
+=size
+=.size
+}
+
+::arr-sh-intarray::[markdown]Escribe el nombre del tipo de array de enteros primitivos.{
+=IntArray
+####Se crea con `intArrayOf(...)` o con `IntArray(n) \{ ... \}`.
+}
+
+::arr-sh-indice::[markdown]¿Cuál es el índice del primer elemento de un array?{
+=0
+=cero
+}
+
+::arr-tf-tam::[markdown]Un array de Kotlin puede aumentar su tamaño al añadirle elementos.{F
+####Su tamaño es fijo.}
+
+::arr-tf-intarrayof::[markdown]`intArrayOf(1, 2, 3)` crea un `IntArray`.{T}
+
+::arr-tf-listas::[markdown]En Kotlin se usan más las listas que los arrays.{T
+####Las listas tienen más operaciones y pueden cambiar de tamaño si son mutables.}
+
+::arr-tf-val::[markdown]Con `val numeros \= arrayOf(1, 2, 3)` se puede ejecutar `numeros[0] \= 10`.{T
+####La `val` impide reasignar la variable, pero no modificar el contenido del array.}

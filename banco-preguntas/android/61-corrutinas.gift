@@ -1,0 +1,293 @@
+// Banco de preguntas: Corrutinas en Kotlin (docs/Android/1-sobre-kotlin/61-corrutinas.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::corr-delay::[markdown]¿Qué diferencia hay entre `delay()` y `Thread.sleep()`?{
+=`delay()` suspende la corrutina sin bloquear el hilo; `Thread.sleep()` bloquea el hilo
+~`delay()` bloquea el hilo y `Thread.sleep()` lo deja libre
+~Ninguna, son equivalentes y se pueden intercambiar
+~`delay()` solo funciona en el hilo principal de Android
+####`delay()` es una función de suspensión\: pausa la corrutina y el hilo queda libre para otras tareas.
+}
+
+::corr-suspend-llamada::[markdown]Una función `suspend` puede llamarse desde cualquier función normal de Kotlin.{F
+####Solo puede llamarse desde otra función `suspend` o desde dentro de una corrutina (`launch`, `async`, `runBlocking`...).}
+
+::corr-runblocking::[markdown]¿Qué constructor de corrutinas **bloquea** el hilo actual hasta que la corrutina termina?{
+=`runBlocking`
+~`launch`
+~`async`
+~`withContext`
+####Por eso solo se usa en `main` o en tests, y nunca en el código de una app Android.
+}
+
+::corr-runblocking-android::[markdown]`runBlocking` es la forma recomendada de lanzar corrutinas en el código de una app Android.{F
+####Bloquea el hilo actual; si es el hilo principal, la app se congela y puede aparecer un ANR.}
+
+::corr-launch-job::[markdown]¿Qué devuelve `launch`?{
+=Un `Job`
+~Un `Deferred<T>` con el resultado
+~Un `CoroutineScope`
+~El valor calculado por la corrutina
+####`launch` es *fire and forget*\: no devuelve resultado. Con el `Job` podemos esperarla (`join`) o cancelarla (`cancel`).
+}
+
+::corr-async-deferred::[markdown]¿Qué devuelve `async` y cómo se obtiene su resultado?{
+=Un `Deferred<T>`; el resultado se obtiene con `await()`
+~Un `Job`; el resultado se obtiene con `join()`
+~Un `Deferred<T>`; el resultado se obtiene con `join()`
+~Directamente el valor, sin necesidad de esperar
+####`async` lanza una corrutina que devuelve un resultado.
+}
+
+::corr-await::[markdown]Escribe el nombre del método que permite obtener el resultado de un `Deferred` (sin paréntesis).{
+=await
+=await()
+####Se usa así\: `resultado.await()`.
+}
+
+::corr-suspend-kw::[markdown]Escribe la palabra clave que se pone delante de `fun` para marcar una función que puede suspenderse.{
+=suspend
+####Ejemplo\: `suspend fun obtenerDatos()\: String`.
+}
+
+::corr-anr::[markdown]Si bloqueamos el hilo principal demasiado tiempo, el sistema muestra el diálogo "La aplicación no responde". ¿Cuáles son las siglas de este error (3 letras)?{
+=ANR
+####ANR \= *Application Not Responding*.
+}
+
+::corr-orden-launch::[markdown]Dado el siguiente código, ¿qué ocurre al ejecutarlo?
+```kotlin
+fun main() \= runBlocking \{
+    launch \{ tarea("A") \}
+    launch \{ tarea("B") \}
+    println("Tareas lanzadas")
+\}
+suspend fun tarea(nombre\: String) \{
+    delay(1000)
+    println("Tarea $nombre terminada")
+\}
+```{
+=Se imprime primero "Tareas lanzadas" y, tras \~1 segundo, terminan A y B; en total tarda \~1 segundo
+~Se imprime "Tarea A terminada" primero y el programa tarda \~2 segundos en total
+~Se imprime "Tareas lanzadas" al final, cuando terminan las dos tareas
+~No imprime nada, porque `launch` no puede llamar a funciones `suspend`
+####`launch` no bloquea\: lanza las dos corrutinas y sigue. Ambas esperan en paralelo con `delay`, aunque todo ocurra en un único hilo.
+}
+
+::corr-async-paralelo::[markdown]¿Cuánto tarda aproximadamente en ejecutarse este código?
+```kotlin
+fun main() \= runBlocking \{
+    val precio \= async \{ obtenerPrecio() \} // delay(1000)
+    val stock \= async \{ obtenerStock() \}   // delay(1000)
+    println("Precio\: $\{precio.await()\}, stock\: $\{stock.await()\}")
+\}
+```{
+=1 segundo, porque las dos corrutinas se ejecutan en paralelo
+~2 segundos, porque se ejecutan una detrás de otra
+~0 segundos, porque `async` no espera
+~500 milisegundos, la mitad de cada `delay`
+####Cada `async` lanza su corrutina de inmediato; los dos `delay` de 1 segundo transcurren a la vez.
+}
+
+::corr-secuencial::[markdown]¿Cuánto tarda aproximadamente en ejecutarse este código?
+```kotlin
+fun main() \= runBlocking \{
+    val precio \= obtenerPrecio() // delay(1000)
+    val stock \= obtenerStock()   // delay(1000)
+    println("Precio\: $precio, stock\: $stock")
+\}
+```{
+=2 segundos, porque las llamadas se ejecutan de forma secuencial
+~1 segundo, porque son funciones `suspend`
+~Menos de 1 segundo
+~No compila\: falta `async`
+####Sin `async` o `launch`, cada llamada `suspend` espera a terminar antes de pasar a la siguiente.
+}
+
+::corr-dispatchers::[markdown]¿Cuáles de los siguientes son despachadores (*dispatchers*) predefinidos de las corrutinas?{
+~%33.33333%`Dispatchers.Main`
+~%33.33333%`Dispatchers.IO`
+~%33.33333%`Dispatchers.Default`
+~%-100%`Dispatchers.Network`
+~%-100%`Dispatchers.Thread`
+####Main (hilo de UI), IO (red, ficheros, bases de datos) y Default (tareas de mucha CPU).
+}
+
+::corr-dispatcher-io::[markdown]¿Qué dispatcher es el más adecuado para leer un fichero o hacer una petición de red?{
+=`Dispatchers.IO`
+~`Dispatchers.Main`
+~`Dispatchers.Default`
+~`Dispatchers.CPU`
+####IO está optimizado para operaciones de entrada/salida que pasan mucho tiempo esperando.
+}
+
+::corr-dispatcher-default::[markdown]¿Qué dispatcher es el más adecuado para ordenar una lista enorme o procesar un JSON grande (tareas de mucha CPU)?{
+=`Dispatchers.Default`
+~`Dispatchers.IO`
+~`Dispatchers.Main`
+~`Dispatchers.Unlimited`
+####Default está optimizado para tareas que usan mucha CPU.
+}
+
+::corr-dispatcher-viewmodelscope::[markdown]¿Qué dispatcher usa por defecto `viewModelScope`?{
+=`Dispatchers.Main`
+~`Dispatchers.IO`
+~`Dispatchers.Default`
+~Ninguno, hay que indicarlo siempre
+####Por eso las operaciones largas dentro de un ViewModel deben cambiar de dispatcher, por ejemplo con `withContext`.
+}
+
+::corr-withcontext::[markdown]Escribe el nombre de la función que ejecuta un bloque en otro dispatcher y devuelve su resultado (sin paréntesis).{
+=withContext
+####Ejemplo\: `withContext(Dispatchers.IO) \{ ... \}`.
+}
+
+::corr-leerfichero::[markdown]¿Qué hace esta función?
+```kotlin
+suspend fun leerFichero()\: String \= withContext(Dispatchers.IO) \{
+    delay(1000)
+    "Contenido del fichero"
+\}
+```{
+=Ejecuta el bloque en el dispatcher `IO` y devuelve el `String` a quien la llamó
+~Lanza una corrutina nueva y devuelve inmediatamente un `Job`
+~Bloquea el hilo principal durante 1 segundo
+~Devuelve un `Deferred<String>` que hay que esperar con `await()`
+####`withContext` cambia de dispatcher y devuelve el valor del último bloque; por eso la función es segura para llamarla desde el hilo principal.
+}
+
+::corr-cancel-cooperativa::[markdown]Se dice que la cancelación de corrutinas es **cooperativa**. ¿Qué significa?{
+=La corrutina se detiene en el siguiente punto de suspensión, donde se lanza una `CancellationException`
+~La corrutina se detiene instantáneamente en cualquier instrucción
+~Hay que cancelar siempre a mano todas las corrutinas hijas
+~Solo se pueden cancelar corrutinas que hayan terminado
+####Si la corrutina no llega a ningún punto de suspensión (por ejemplo, un bucle sin `delay`), no se cancelará.
+}
+
+::corr-cancel-salida::[markdown]¿Qué se imprime al ejecutar este código?
+```kotlin
+fun main() \= runBlocking \{
+    val job \= launch \{
+        try \{
+            delay(1000)
+            println("Datos obtenidos")
+        \} finally \{
+            println("Liberando recursos")
+        \}
+    \}
+    delay(500)
+    job.cancel()
+    job.join()
+    println("Fin")
+\}
+```{
+="Liberando recursos" y después "Fin"
+~"Datos obtenidos", "Liberando recursos" y "Fin"
+~Solo "Fin"
+~"Liberando recursos" no se imprime nunca porque la corrutina se cancela
+####La corrutina se cancela a los 500 ms, durante el `delay(1000)`. El bloque `finally` se ejecuta igualmente.
+}
+
+::corr-cancellation-exception::[markdown]¿Por qué no conviene capturar `Exception` de forma genérica dentro de una corrutina sin volver a lanzar la `CancellationException`?{
+=Porque también captura la `CancellationException` y la corrutina podría seguir ejecutándose aunque se haya cancelado
+~Porque `try-catch` no está permitido dentro de corrutinas
+~Porque `Exception` no puede capturar errores de funciones `suspend`
+~Porque cancela automáticamente al padre
+}
+
+::corr-jerarquia::[markdown]¿Cuáles de estas afirmaciones sobre la jerarquía padre-hijas de corrutinas son **correctas**?{
+~%33.33333%Una corrutina padre no termina hasta que terminan todas sus hijas
+~%33.33333%Si se cancela el padre, se cancelan todas sus hijas
+~%33.33333%Si una hija falla con una excepción, se cancela el padre y, con él, el resto de hijas
+~%-100%Si se cancela el padre, las hijas siguen ejecutándose hasta terminar
+####Es la base de la **concurrencia estructurada**.
+}
+
+::corr-padre-hijas::[markdown]¿Qué se imprime al ejecutar este código?
+```kotlin
+fun main() \= runBlocking \{
+    val padre \= launch \{
+        launch \{ delay(1000); println("Hija 1 terminada") \}
+        launch \{ delay(1000); println("Hija 2 terminada") \}
+    \}
+    delay(500)
+    padre.cancel()
+    padre.join()
+    println("Padre e hijas canceladas")
+\}
+```{
+=Solo "Padre e hijas canceladas"
+~"Hija 1 terminada", "Hija 2 terminada" y "Padre e hijas canceladas"
+~Solo "Hija 1 terminada" y "Hija 2 terminada"
+~No imprime nada
+####Al cancelar el padre a los 500 ms, se cancelan también las dos hijas antes de que acabe su `delay(1000)`.
+}
+
+::corr-excepciones-launch::[markdown]Queremos controlar una excepción de `obtenerDatos()` dentro de una corrutina lanzada con `launch`. ¿Qué opción es la más segura?
+```kotlin
+// Opción A
+try \{
+    launch \{ obtenerDatos() \}
+\} catch (e\: Exception) \{ /* ... */ \}
+// Opción B
+launch \{
+    try \{ obtenerDatos() \} catch (e\: Exception) \{ /* ... */ \}
+\}
+```{
+=La B\: el `try-catch` debe estar dentro de la propia corrutina
+~La A\: el `try-catch` envuelve a `launch` y captura cualquier error de la corrutina
+~Ambas son equivalentes
+~Ninguna\: las excepciones de `launch` no se pueden capturar
+####La excepción se lanza dentro de la corrutina y se propaga a su padre; un `try-catch` alrededor de `launch` no la captura.
+}
+
+::corr-exceptionhandler::[markdown]¿Para qué sirve un `CoroutineExceptionHandler`?{
+=Para tratar de forma global las excepciones no capturadas de corrutinas lanzadas con `launch`
+~Para reintentar automáticamente una corrutina que ha fallado
+~Para evitar que se lance `CancellationException`
+~Para cambiar el dispatcher de una corrutina
+####Se añade al contexto del ámbito\: `CoroutineScope(SupervisorJob() + manejador)`.
+}
+
+::corr-viewmodelscope::[markdown]¿Cuándo se cancelan las corrutinas lanzadas en `viewModelScope`?{
+=Cuando el `ViewModel` se destruye
+~Cuando la pantalla gira
+~Cuando termina la primera corrutina
+~Nunca, hay que cancelarlas a mano
+####Es una de las ventajas de usar los ámbitos de Jetpack\: evitamos corrutinas huérfanas.
+}
+
+::corr-lifecyclescope::[markdown]¿Qué ámbito de corrutinas está ligado al ciclo de vida de una `Activity` o `Fragment`?{
+=`lifecycleScope`
+~`viewModelScope`
+~`GlobalScope`
+~`rememberCoroutineScope()`
+}
+
+::corr-ambitos-jetpack::[markdown]¿Cuáles de estos son ámbitos o mecanismos de corrutinas que proporciona Jetpack?{
+~%33.33333%`viewModelScope`
+~%33.33333%`lifecycleScope`
+~%33.33333%`rememberCoroutineScope()`
+~%-100%`activityScope`
+####`rememberCoroutineScope()` y `LaunchedEffect` están ligados al composable.
+}
+
+::corr-coroutinescope-fn::[markdown]Escribe el nombre de la función que permite lanzar varias corrutinas desde una función `suspend` y esperar a que terminen todas (sin llaves ni paréntesis).{
+=coroutineScope
+####Ejemplo\: `suspend fun cargarTodo() \= coroutineScope \{ ... \}`.
+}
+
+::corr-contexto::[markdown]¿Cuáles de los siguientes elementos pueden formar parte de un `CoroutineContext`?{
+~%25%`Job`
+~%25%`CoroutineDispatcher`
+~%25%`CoroutineName`
+~%25%`CoroutineExceptionHandler`
+~%-100%`ViewModel`
+}
+
+::corr-contexto-operador::[markdown]En `launch(Dispatchers.Default + CoroutineName("MiCorrutina"))`, ¿para qué sirve el operador `+`?{
+=Para combinar varios elementos del contexto en uno solo
+~Para ejecutar las dos corrutinas a la vez
+~Para sumar los tiempos de espera de ambos elementos
+~Para lanzar una corrutina hija
+}

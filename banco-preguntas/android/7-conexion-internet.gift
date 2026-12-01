@@ -1,0 +1,239 @@
+// Banco de preguntas: Conexión a internet (docs/Android/7-conexion-internet.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::net-hilo::[markdown]¿Por qué las peticiones HTTP no deben ejecutarse bloqueando el hilo principal?{
+=Porque ese hilo dibuja la interfaz y responde al usuario; si se bloquea la app se congela y puede aparecer un ANR
+~Porque Android solo permite peticiones desde `Application`
+~Porque el hilo principal no tiene acceso a internet
+~Porque se consumiría más memoria RAM
+}
+
+::net-launchedeffect-codigo::[markdown]¿Qué ocurre con la corrutina de este `LaunchedEffect` cuando `Timer` deja de mostrarse?
+```kotlin
+@Composable
+fun Timer() \{
+    var count by remember \{ mutableIntStateOf(0) \}
+    LaunchedEffect(Unit) \{
+        while (true) \{
+            delay(1000)
+            count++
+        \}
+    \}
+    Text(text \= "Count\: $count")
+\}
+```{
+=Se cancela automáticamente
+~Sigue ejecutándose en segundo plano para siempre
+~Se pausa y se reanuda al volver
+~Provoca un bloqueo del hilo principal
+}
+
+::net-rcs::[markdown]¿Por qué para lanzar una corrutina desde un `onClick` se usa `rememberCoroutineScope()` y no `LaunchedEffect`?{
+=Porque `onClick` no es un composable, y `LaunchedEffect` solo puede llamarse desde uno
+~Porque `LaunchedEffect` no admite `delay`
+~Porque `rememberCoroutineScope` es más rápido
+~Porque `LaunchedEffect` está obsoleto
+}
+
+::net-vm-peticiones::[markdown]¿Dónde deben lanzarse las peticiones a internet, según el documento?{
+=En el ViewModel con `viewModelScope`
+~En un composable con `LaunchedEffect`
+~En el `onClick` con `rememberCoroutineScope`
+~En la clase `Application`
+####Desde un composable se cancelaría y repetiría en cada giro de pantalla.
+}
+
+::net-dispatcher::[markdown]Los ámbitos de `LaunchedEffect`, `rememberCoroutineScope` y `viewModelScope` se ejecutan por defecto en\:{
+=`Dispatchers.Main`
+~`Dispatchers.IO`
+~`Dispatchers.Default`
+~Un hilo nuevo por cada corrutina
+####No es problema con funciones `suspend` como las de Retrofit y Room; para trabajo bloqueante se usa `withContext(Dispatchers.IO)`.
+}
+
+::net-retrofit::[markdown]¿Qué es Retrofit?{
+=Una biblioteca de cliente HTTP que facilita la conexión a servicios web RESTful mediante una interfaz con anotaciones
+~Una base de datos local
+~Un framework de inyección de dependencias
+~Un convertidor de JSON exclusivo para Gson
+}
+
+::net-alternativas::[markdown]¿Cuál de estas es una alternativa a Retrofit muy usada en Kotlin Multiplatform?{
+=Ktor Client
+~Volley
+~Hilt
+~Room
+####Volley es más antigua y apenas se usa en proyectos nuevos.
+}
+
+::net-http::[markdown]¿Cuáles de estos son métodos HTTP habituales mencionados en el documento?{
+~%25%GET
+~%25%POST
+~%25%PUT
+~%25%DELETE
+~%-100%FETCH
+~%-100%SEND
+}
+
+::net-permiso::[markdown]¿Qué pasa si no se declara el permiso `INTERNET` en el manifiesto?{
+=Las peticiones fallan con una excepción de seguridad
+~La app pide el permiso al usuario en ejecución
+~Las peticiones funcionan igual
+~La app no compila
+}
+
+::net-permiso-donde::[markdown]¿Dónde se declara `<uses-permission android\:name\="android.permission.INTERNET" />`?{
+=En `AndroidManifest.xml`, dentro de `<manifest>` y fuera de `<application>`
+~Dentro de `<application>`
+~En `build.gradle.kts`
+~En `libs.versions.toml`
+}
+
+::net-https::[markdown]Si una API solo funciona con HTTP en un servidor de pruebas, ¿qué hay que hacer?{
+=Permitirlo con `android\:usesCleartextTraffic\="true"` en `<application>`, sin hacerlo en una app publicada
+~Nada, HTTP siempre funciona
+~Cambiar el convertidor a Scalars
+~Usar `runBlocking`
+####Desde Android 9 solo se permite HTTPS por defecto.
+}
+
+::net-codigo-iface::[markdown]¿A qué URL se hace la petición `getUser(5)` con esta definición y URL base `https\://api.example.com/`?
+```kotlin
+@GET("users/\{id\}")
+suspend fun getUser(@Path("id") id\: Int)\: User
+```{
+=`https\://api.example.com/users/5`
+~`https\://api.example.com/users?id\=5`
+~`https\://api.example.com/users`
+~`https\://api.example.com/\{id\}/users`
+}
+
+::net-codigo-query::[markdown]¿Qué petición genera `getUsersPage(2)`?
+```kotlin
+@GET("users")
+suspend fun getUsersPage(@Query("page") page\: Int)\: List<User>
+```{
+=Un GET a `users?page\=2`
+~Un GET a `users/2`
+~Un POST con cuerpo `2`
+~Un GET a `users` sin parámetros
+}
+
+::net-codigo-body::[markdown]¿Qué hace `@Body` en este código?
+```kotlin
+@POST("users")
+suspend fun createUser(@Body user\: User)\: User
+```{
+=Envía el objeto `user` en el cuerpo de la petición como JSON
+~Añade `user` a la ruta
+~Lo envía como parámetro de query
+~Lo guarda en la base de datos
+}
+
+::net-codigo-baseurl::[markdown]¿Qué problema tiene este código?
+```kotlin
+val retrofit \= Retrofit.Builder()
+    .baseUrl("https\://api.example.com")
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+```{
+=La URL base no termina en `/`, y Retrofit lanza una excepción
+~Falta llamar a `create()` antes de `build()`
+~Gson no se puede usar con Retrofit
+~La URL debe usar HTTP
+}
+
+::net-singleton::[markdown]¿Qué inconveniente tienen los singletons (`object`) para guardar la instancia de Retrofit?{
+=Representan estado global y dificultan las pruebas, al no poder sustituirse por versiones de prueba
+~Retrofit no funciona dentro de un `object`
+~Obligan a crear varias instancias
+~No permiten funciones `suspend`
+}
+
+::net-repo-interfaz::[markdown]¿Qué ventaja tiene definir el repositorio como interfaz?{
+=Permite crear una versión falsa con datos de prueba para tests o previews sin cambiar el resto de la app
+~Hace que las peticiones sean más rápidas
+~Evita declarar el permiso de internet
+~Permite prescindir de Retrofit
+}
+
+::net-codigo-lazy::[markdown]¿Qué efecto tiene `by lazy` en este código?
+```kotlin
+override val usersRepository\: UsersRepository by lazy \{
+    NetworkUsersRepository(retrofitService)
+\}
+```{
+=El repositorio se crea la primera vez que se necesita y después se reutiliza
+~Se crea una instancia nueva en cada acceso
+~Se crea en un hilo secundario siempre
+~Se crea al compilar
+}
+
+::net-classcast::[markdown]Si se olvida `android\:name\=".MyApplication"` en el manifiesto, ¿qué ocurre?{
+=La app se cierra con una `ClassCastException` al convertir la `Application` a `MyApplication`
+~La app compila con error
+~Las peticiones no se hacen pero no hay fallo
+~Se usa `DefaultAppContainer` igualmente
+}
+
+::net-codigo-catch::[markdown]En este fragmento, ¿qué ocurre si no hay conexión?
+```kotlin
+_uiState.value \= try \{
+    UsersUiState.Success(usersRepository.getUsers())
+\} catch (e\: IOException) \{
+    UsersUiState.Error("Error de conexión")
+\} catch (e\: HttpException) \{
+    UsersUiState.Error("Error del servidor\: $\{e.code()\}")
+\}
+```{
+=Se captura `IOException` y el estado pasa a `Error("Error de conexión")`
+~Se lanza `HttpException`
+~La app se cierra siempre
+~El estado queda en `Loading`
+}
+
+::net-factory::[markdown]¿Para qué se define una factory en el `companion object` del ViewModel?{
+=Porque el ViewModel tiene parámetros en el constructor y Android no sabe crearlo por sí solo
+~Para que el ViewModel sea un singleton
+~Para evitar usar `viewModelScope`
+~Para declarar el permiso de red
+}
+
+::net-codigo-when::[markdown]¿Qué muestra este composable cuando `uiState` es `UsersUiState.Loading`?
+```kotlin
+when (val state \= uiState) \{
+    UsersUiState.Loading -> CircularProgressIndicator(modifier \= modifier)
+    is UsersUiState.Success -> Text("$\{state.users.size\}")
+    is UsersUiState.Error -> Text(state.message)
+\}
+```{
+=Un indicador de carga circular
+~La lista de usuarios
+~Un mensaje de error
+~Nada
+}
+
+::net-errores::[markdown]¿Qué errores se capturan en el ViewModel del ejemplo al pedir los usuarios?{
+~%50%`IOException`
+~%50%`HttpException`
+~%-100%`NullPointerException`
+~%-100%`ClassCastException`
+}
+
+::net-https-def::[markdown]Desde Android 9, por defecto las apps solo pueden conectarse a direcciones HTTPS.{T}
+
+::net-instancias::[markdown]Conviene crear una nueva instancia de Retrofit en cada petición.{F
+####Es costosa; solo debe haber una en toda la app.}
+
+::net-volley::[markdown]Volley es la biblioteca que se usa en el curso.{F
+####Es más antigua y se verá en material legado; en el curso se usa Retrofit.}
+
+::net-sh-anot::[markdown]Escribe la anotación de Retrofit para una petición que obtiene datos (con @).{
+=@GET
+=GET
+}
+
+::net-sh-create::[markdown]Escribe el método de `Retrofit` (sin paréntesis) que genera la implementación de la interfaz del servicio.{
+=create
+=create()
+}

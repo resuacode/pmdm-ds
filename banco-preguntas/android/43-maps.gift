@@ -1,0 +1,225 @@
+// Banco de preguntas: Maps en Kotlin (docs/Android/1-sobre-kotlin/43-maps.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::map-concepto::[markdown]¿Qué es un `Map` en Kotlin?{
+=Una colección de pares clave-valor en la que cada clave está asociada a un valor
+~Una colección ordenada de elementos accesibles solo por posición
+~Una colección de elementos únicos sin valores asociados
+~Un array de tamaño fijo
+}
+
+::map-clave-inexistente::[markdown]Con `val numeros \= mapOf("uno" to 1)`, ¿qué devuelve `numeros["cuatro"]` y de qué tipo es el resultado?{
+=`null`, y el tipo es `Int?`
+~Lanza una excepción, y el tipo es `Int`
+~`0`, y el tipo es `Int`
+~`null`, y el tipo es `Int`
+####Si la clave no existe se obtiene `null`, por lo que el resultado es nulable.
+}
+
+::map-code-elvis::[markdown]¿Qué imprime este código?
+```kotlin
+val m \= mapOf("uno" to 1, "dos" to 2)
+println(m["tres"] ?\: 0)
+```{
+=0
+~null
+~3
+~Lanza una excepción
+####`m["tres"]` es `null` y el operador elvis aporta el valor por defecto.
+}
+
+::map-code-solo-lectura::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val m \= mapOf("uno" to 1, "dos" to 2)
+m["uno"] \= 10
+```{
+=No compila\: un `Map` creado con `mapOf` es de solo lectura
+~Compila y cambia el valor de "uno" a 10
+~Compila y añade un segundo par "uno"
+~Compila y lanza una excepción al ejecutarse
+####Para modificar pares hay que usar `mutableMapOf()`.
+}
+
+::map-code-mutable::[markdown]¿Qué imprime este código?
+```kotlin
+val m \= mutableMapOf("uno" to 1, "dos" to 2, "tres" to 3)
+m["uno"] \= 10
+m["cuatro"] \= 4
+m.remove("dos")
+println(m)
+```{
+=\{uno\=10, tres\=3, cuatro\=4\}
+~\{uno\=1, tres\=3, cuatro\=4\}
+~\{uno\=10, dos\=2, tres\=3, cuatro\=4\}
+~\{tres\=3, cuatro\=4\}
+####Se modifica "uno", se añade "cuatro" y se elimina "dos".
+}
+
+::map-code-for::[markdown]¿Qué imprime este código?
+```kotlin
+val m \= mapOf("a" to 1, "b" to 2)
+for ((k, v) in m) \{
+    println("$k\=$v")
+\}
+```{
+=`a\=1` y después `b\=2`, cada uno en una línea
+~`1\=a` y después `2\=b`
+~`a` y `b`, sin valores
+~No compila\: no se puede recorrer un `Map` con `for`
+####La desestructuración `(clave, valor)` separa cada par.
+}
+
+::map-code-filterkeys::[markdown]¿Qué imprime este código?
+```kotlin
+val m \= mapOf("uno" to 1, "dos" to 2, "tres" to 3)
+println(m.filterKeys \{ it.length % 2 \=\= 0 \})
+```{
+=\{tres\=3\}
+~\{uno\=1, dos\=2\}
+~\{dos\=2\}
+~[tres]
+####`filterKeys` filtra por la clave\: solo "tres" tiene longitud 4 (par); "uno" y "dos" tienen 3.
+}
+
+::map-code-filtervalues::[markdown]¿Qué imprime este código?
+```kotlin
+val m \= mapOf("uno" to 1, "dos" to 2, "tres" to 3)
+println(m.filterValues \{ it % 2 !\= 0 \})
+```{
+=\{uno\=1, tres\=3\}
+~\{dos\=2\}
+~[1, 3]
+~\{1\=uno, 3\=tres\}
+####`filterValues` filtra por el valor y devuelve un `Map`\: se quedan los valores impares.
+}
+
+::map-code-contains::[markdown]¿Qué imprime este código?
+```kotlin
+val m \= mapOf("uno" to 1, "dos" to 2)
+println(m.containsKey("dos"))
+println(m.containsValue(5))
+```{
+=`true` y después `false`
+~`true` y después `true`
+~`false` y después `false`
+~`2` y después `null`
+####"dos" es una clave, pero 5 no es ningún valor.
+}
+
+::map-code-keys-values::[markdown]¿Qué imprime este código?
+```kotlin
+val m \= mapOf("a" to 1, "b" to 2)
+println(m.keys)
+println(m.values)
+```{
+=`[a, b]` y después `[1, 2]`
+~`[1, 2]` y después `[a, b]`
+~`\{a\=1, b\=2\}` dos veces
+~`[a, 1]` y después `[b, 2]`
+####`keys` devuelve las claves y `values` los valores.
+}
+
+::map-elvis::[markdown]¿Qué operador permite dar un valor por defecto cuando `numeros["cuatro"]` es `null`?{
+=El operador elvis `?\:`
+~El operador `?.`
+~El operador `!!`
+~El operador `to`
+####Ejemplo\: `numeros["cuatro"] ?\: 0`. También existe `getOrDefault()`.
+}
+
+::map-to::[markdown]¿Para qué sirve `to` en `"uno" to 1`?{
+=Para crear un par clave-valor
+~Para convertir el texto en número
+~Para comparar la clave con el valor
+~Para asignar un valor a una variable
+}
+
+::map-mutable-fn::[markdown]¿Qué función se usa para crear un `Map` al que se le puedan añadir y quitar pares?{
+=`mutableMapOf()`
+~`mapOf()`
+~`mapMutable()`
+~`editableMapOf()`
+}
+
+::map-get::[markdown]¿Qué hace `get("uno")` sobre un `Map`?{
+=Obtiene el valor asociado a la clave "uno"
+~Obtiene la clave asociada al valor "uno"
+~Comprueba si existe la clave "uno"
+~Elimina el par con clave "uno"
+####Equivale a `numeros["uno"]`.
+}
+
+::map-remove::[markdown]En un `MutableMap`, ¿qué elimina `numeros.remove("dos")`?{
+=El par cuya clave es "dos"
+~El par cuyo valor es "dos"
+~El segundo par del mapa
+~Todos los pares del mapa
+####Se elimina por clave.
+}
+
+::map-asignar::[markdown]En un `MutableMap`, ¿qué ocurre al ejecutar `numeros["cuatro"] \= 4` si la clave "cuatro" no existía?{
+=Se añade un nuevo par
+~Lanza una excepción
+~No pasa nada
+~Se sustituye el último par
+####Si la clave ya existiera, se modificaría su valor.
+}
+
+::map-m-ops::[markdown]¿Cuáles de estas operaciones existen en un `Map`?{
+~%33.33333%`containsKey()`
+~%33.33333%`containsValue()`
+~%33.33333%`filterKeys()`
+~%-100%`containsAll()`
+~%-100%`addKey()`
+}
+
+::map-m-props::[markdown]¿Qué propiedades de un `Map` devuelven las claves y los valores?{
+~%50%`keys`
+~%50%`values`
+~%-100%`items`
+~%-100%`pairs`
+}
+
+::map-m-ciertas::[markdown]¿Cuáles de estas afirmaciones son ciertas?{
+~%33.33333%Cada clave está asociada a un valor
+~%33.33333%Con `mapOf()` el mapa es de solo lectura
+~%33.33333%Acceder a una clave inexistente con `[]` devuelve `null`
+~%-100%Con `mapOf()` se pueden añadir pares con `m["x"] \= 1`
+}
+
+::map-m-modifican::[markdown]¿Cuáles de estas operaciones modifican un `MutableMap`?{
+~%50%`m["uno"] \= 10`
+~%50%`m.remove("dos")`
+~%-100%`m.filterKeys \{ ... \}`
+~%-100%`m.containsKey("uno")`
+####`filterKeys` devuelve un nuevo mapa filtrado y `containsKey` solo consulta.
+}
+
+::map-sh-mutable::[markdown]Escribe el nombre de la función que crea un `Map` mutable (sin paréntesis).{
+=mutableMapOf
+=mutableMapOf()
+}
+
+::map-sh-to::[markdown]Escribe la palabra que se usa para unir una clave y su valor al crear un par, como en `"uno" ___ 1`.{
+=to
+}
+
+::map-sh-containskey::[markdown]Escribe el nombre de la función que comprueba si una clave está presente en un `Map` (sin paréntesis).{
+=containsKey
+=containsKey()
+}
+
+::map-sh-tipo::[markdown]Si `numeros` es `Map<String, Int>`, ¿de qué tipo es `numeros["uno"]`?{
+=Int?
+=Int ?
+####Es nulable porque la clave podría no existir.
+}
+
+::map-tf-add::[markdown]En un `Map` creado con `mapOf()` se pueden añadir nuevos pares.{F
+####Es de solo lectura; hace falta `mutableMapOf()`.}
+
+::map-tf-null::[markdown]Si la clave no existe, `numeros["clave"]` devuelve `null`.{T}
+
+::map-tf-destruct::[markdown]Se puede recorrer un `Map` con `for ((clave, valor) in mapa)`.{T}
+
+::map-tf-get::[markdown]`numeros.get("uno")` y `numeros["uno"]` obtienen el valor asociado a la clave "uno".{T}

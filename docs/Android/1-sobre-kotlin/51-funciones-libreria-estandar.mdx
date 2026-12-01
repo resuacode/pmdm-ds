@@ -1,3 +1,5 @@
+import Quiz from '@site/src/components/Quiz';
+
 # Funciones útiles de la librería estándar
 
 La librería estándar de Kotlin incluye cientos de pequeñas funciones que nos ahorran escribir código repetitivo. Muchas de ellas son [funciones de extensión](./14-funciones-lambdas.mdx#funciones-de-extensión-extension-functions) que se llaman con un punto sobre un valor (`texto.toIntOrNull()`), y muchas otras reciben una lambda que se escribe entre llaves justo después de la llamada, gracias a la sintaxis de [trailing lambdas](./14-funciones-lambdas.mdx#trailing-lambdas) (`numero.takeIf { it > 0 }`).
@@ -297,3 +299,7 @@ Si el mensaje fuera un parámetro normal, se construiría siempre, aunque la com
 - [Documentación oficial de Kotlin sobre las excepciones y las funciones `require` y `check`](https://kotlinlang.org/docs/exceptions.html)
 - [Referencia de la librería estándar de Kotlin](https://kotlinlang.org/api/core/kotlin-stdlib/)
 :::
+
+## Test de autoevaluación
+
+<Quiz bank="51-funciones-libreria-estandar" count={10} />

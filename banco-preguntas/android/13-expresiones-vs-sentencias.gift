@@ -1,0 +1,245 @@
+// Banco de preguntas: Expresiones vs sentencias (docs/Android/1-sobre-kotlin/13-expresiones-vs-sentencias.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::expr-def-expresion::[markdown]¿Qué es una **expresión** en Kotlin?{
+=Una combinación de valores, variables, operadores y funciones que se evalúa para producir un resultado
+~Una instrucción que realiza una acción pero no devuelve nada
+~Una línea de código terminada en punto y coma
+~Un comentario que explica el código
+####Una expresión puede usarse en cualquier lugar donde se espere un valor.
+}
+
+::expr-cual-sentencia::[markdown]¿Cuál de las siguientes es una **sentencia** y no una expresión?{
+=`x \= 5` (asignación)
+~`numero * 2`
+~`"Hola"`
+~`edad >\= 18`
+####La asignación realiza una acción y no produce un valor que se pueda reutilizar.
+}
+
+::expr-if-valor::[markdown]¿Qué muestra este código?
+```kotlin
+val n \= -3
+val r \= if (n > 0) "positivo" else "negativo o cero"
+println(r)
+```{
+=`negativo o cero`
+~`positivo`
+~`-3`
+~Error de compilación
+####`if` es una expresión\: devuelve el valor de la rama que se ejecuta.
+}
+
+::expr-when-valor::[markdown]¿Qué muestra este código?
+```kotlin
+val puntuacion \= 7
+val nota \= when (puntuacion) \{
+    in 9..10 -> "Sobresaliente"
+    in 7..8 -> "Notable"
+    in 5..6 -> "Aprobado"
+    else -> "Suspenso"
+\}
+println(nota)
+```{
+=`Notable`
+~`Sobresaliente`
+~`Aprobado`
+~`Suspenso`
+####`when` también es una expresión y su valor se asigna a `nota`.
+}
+
+::expr-try-ok::[markdown]¿Qué muestra este código?
+```kotlin
+val numero \= try \{
+    "12".toInt()
+\} catch (e\: NumberFormatException) \{
+    0
+\}
+println(numero)
+```{
+=`12`
+~`0`
+~`null`
+~Error de compilación
+####`try` es una expresión\: si no hay excepción, devuelve la última línea del bloque `try`.
+}
+
+::expr-try-catch::[markdown]¿Qué muestra este código?
+```kotlin
+val numero \= try \{
+    "abc".toInt()
+\} catch (e\: NumberFormatException) \{
+    -1
+\}
+println(numero)
+```{
+=`-1`
+~`0`
+~Lanza una excepción y el programa se detiene
+~`abc`
+####Si hay excepción, el valor de la expresión es el de la última línea del `catch`.
+}
+
+::expr-funcion-expresion::[markdown]¿Qué muestra este código?
+```kotlin
+fun esMayorDeEdad(edad\: Int)\: Boolean \= edad >\= 18
+println(esMayorDeEdad(18))
+```{
+=`true`
+~`false`
+~`18`
+~Error de compilación\: falta `return`
+####La función se define con una expresión y `18 >\= 18` es `true`.
+}
+
+::expr-if-multilinea::[markdown]¿Qué muestra este código?
+```kotlin
+val activo \= true
+val x \= if (activo) \{
+    println("a")
+    5
+\} else \{
+    6
+\}
+println(x)
+```{
+=Dos líneas\: `a` y `5`
+~Una línea\: `5`
+~Dos líneas\: `a` y `6`
+~Error de compilación
+####Si la rama tiene varias líneas, el valor de la expresión es el de la última; el `println` se ejecuta como efecto.
+}
+
+::expr-for-no-expresion::[markdown]¿Qué ocurre al compilar este código?
+```kotlin
+val r \= for (i in 1..3) \{
+    println(i)
+\}
+```{
+=Error de compilación\: `for` es una sentencia y no produce un valor
+~Compila y `r` vale `3`
+~Compila y `r` vale `Unit`
+~Compila y `r` vale `null`
+####Las sentencias no pueden usarse donde se espera un valor.
+}
+
+::expr-while-sentencia::[markdown]¿Qué es un bucle `while` según la clasificación del tema?{
+=Una sentencia
+~Una expresión
+~Una expresión que devuelve `Unit`
+~Una función de la librería estándar
+####Los bucles `for` y `while` son sentencias típicas, igual que las asignaciones.
+}
+
+::expr-valor-if::[markdown]Cuando `if` se usa como expresión, ¿qué valor devuelve?{
+=El de la última línea de la rama que se ejecuta
+~El de la condición evaluada
+~Siempre `Unit`
+~El de la primera línea de la rama que se ejecuta
+####Lo mismo ocurre con `when` y `try`.
+}
+
+::expr-sin-ternario::[markdown]¿Por qué Kotlin no tiene operador ternario `condicion ? a \: b`?{
+=Porque `if` es una expresión y ya cumple esa función
+~Porque Kotlin no permite condiciones en una línea
+~Porque lo sustituye el operador `!!`
+~Porque no se puede asignar el resultado de una condición
+####Basta con `val m \= if (cond) a else b`.
+}
+
+::expr-version-expresion::[markdown]Esta función usa sentencias\:
+```kotlin
+fun esMayorDeEdad(edad\: Int)\: Boolean \{
+    if (edad >\= 18) \{
+        return true
+    \} else \{
+        return false
+    \}
+\}
+```
+¿Cuál es su versión equivalente con una expresión?{
+=`fun esMayorDeEdad(edad\: Int)\: Boolean \= edad >\= 18`
+~`fun esMayorDeEdad(edad\: Int)\: Boolean \= if (edad >\= 18)`
+~`fun esMayorDeEdad(edad\: Int)\: Boolean \= return edad >\= 18`
+~`fun esMayorDeEdad(edad\: Int) \= edad > 18`
+####La condición ya es una expresión booleana, así que se devuelve directamente. La última opción cambia `>\=` por `>`.
+}
+
+::expr-ventaja-funcional::[markdown]¿Qué fomenta la programación funcional respecto a expresiones y sentencias?{
+=Usar expresiones, que son más concisas y legibles
+~Usar sentencias, porque son más rápidas
+~Evitar los valores de retorno
+~Mezclar ambas sin ningún criterio
+####Kotlin es multiparadigma y favorece las expresiones para producir resultados de forma concisa.
+}
+
+::expr-try-java::[markdown]¿Qué diferencia hay entre Kotlin y Java respecto a `try`?{
+=En Kotlin `try` es una expresión y devuelve un valor; en Java es una sentencia
+~En Kotlin `try` es una sentencia y en Java una expresión
+~Son una expresión en ambos lenguajes
+~Son una sentencia en ambos lenguajes
+####Por eso en Kotlin se puede escribir `val numero \= try \{ ... \} catch (...) \{ ... \}`.
+}
+
+::expr-expresiones-kotlin::[markdown]¿Cuáles de estas construcciones son **expresiones** en Kotlin?{
+~%50%`if`
+~%50%`try`
+~%-100%`for`
+~%-100%`while`
+####`if`, `when` y `try` devuelven valor; los bucles no.
+}
+
+::expr-sentencias-tipicas::[markdown]¿Cuáles de estos elementos son sentencias?{
+~%50%Una asignación como `x \= 5`
+~%50%Un bucle `for`
+~%-100%`numero * 2`
+~%-100%La constante `10`
+####Las otras dos opciones son expresiones\: producen un valor.
+}
+
+::expr-donde-valor::[markdown]¿En qué lugares se puede utilizar una expresión?{
+~%50%En la inicialización de una variable
+~%50%Como argumento en una llamada a función
+~%-100%Solo dentro de `main`
+~%-100%Solo detrás de `return`
+####Una expresión puede usarse en cualquier sitio donde se espere un valor.
+}
+
+::expr-ventajas-expresiones::[markdown]¿Qué ventajas aporta escribir con expresiones en lugar de sentencias?{
+~%50%Código más conciso
+~%50%Código más legible
+~%-100%Es obligatorio en Kotlin
+~%-100%El código se ejecuta siempre más rápido
+####Es una recomendación de estilo, no una obligación del lenguaje.
+}
+
+::expr-kw-if::[markdown]Escribe la palabra clave de Kotlin que sustituye al operador ternario cuando se usa como expresión.{
+=if
+####`val m \= if (cond) a else b`.
+}
+
+::expr-try-expr::[markdown]Además de `if` y `when`, escribe la otra construcción de Kotlin que es una expresión y se usa para capturar errores.{
+=try
+=try-catch
+=try catch
+####Devuelve el valor de la última línea del `try` o del `catch`.
+}
+
+::expr-kw-return::[markdown]En `fun esMayorDeEdad(edad\: Int)\: Boolean \= edad >\= 18`, ¿qué palabra reservada no hace falta escribir?{
+=return
+####El valor de la expresión es el que devuelve la función.
+}
+
+::expr-ingles::[markdown]Escribe en inglés el término equivalente a "expresión".{
+=expression
+####*Statement* es el equivalente de "sentencia".
+}
+
+::expr-sentencia-valor::[markdown]Las sentencias producen un valor que podemos asignar a una variable.{F
+####Eso lo hacen las expresiones; las sentencias realizan acciones.}
+
+::expr-if-expr-tf::[markdown]En Kotlin se puede escribir `val m \= if (a > b) a else b`.{T
+####`if` es una expresión.}
+
+::expr-java-if::[markdown]En Java, `if` es una expresión, igual que en Kotlin.{F
+####En Java `if` es una sentencia; por eso existe el operador ternario.}

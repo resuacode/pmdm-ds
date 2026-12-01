@@ -1,0 +1,244 @@
+// Banco de preguntas: Clases selladas (docs/Android/1-sobre-kotlin/26-sealed-classes.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::sealed-def::[markdown]¿Para qué sirven las clases selladas?{
+=Para representar un conjunto finito y conocido de subclases
+~Para impedir que una clase tenga propiedades
+~Para crear una única instancia de una clase
+~Para definir un conjunto de constantes sin propiedades
+}
+
+::sealed-kw::[markdown]¿Con qué palabra clave se declara una clase sellada?{
+=`sealed`
+~`closed`
+~`final`
+~`locked`
+####Se escribe `sealed class Resultado`.
+}
+
+::sealed-mismo-paquete::[markdown]¿Dónde deben declararse las subclases directas de una clase sellada?{
+=En el mismo paquete y módulo que la clase sellada
+~En cualquier módulo de la aplicación
+~Solo en un fichero distinto
+~En librerías externas
+####Así el compilador las conoce todas.
+}
+
+::sealed-instanciar::[markdown]¿Qué ocurre al ejecutar `val r \= Resultado()` si `Resultado` es una `sealed class`?{
+=Error de compilación\: una clase sellada no se puede instanciar directamente
+~Se crea el objeto normalmente
+~Se crea un objeto vacío sin subclase
+~Lanza una excepción en ejecución
+####Una clase sellada es abstracta\: se instancian sus subclases.
+}
+
+::sealed-when-salida::[markdown]¿Qué imprime este código?
+```kotlin
+sealed class Resultado \{
+    data class Exito(val mensaje\: String) \: Resultado()
+    data class Error(val mensaje\: String) \: Resultado()
+\}
+fun procesar(r\: Resultado) \{
+    when (r) \{
+        is Resultado.Exito -> println("Exito\: $\{r.mensaje\}")
+        is Resultado.Error -> println("Error\: $\{r.mensaje\}")
+    \}
+\}
+fun main() \{
+    procesar(Resultado.Error("Sin conexión"))
+\}
+```{
+=`Error\: Sin conexión`
+~`Exito\: Sin conexión`
+~No imprime nada
+~Error de compilación\: falta la rama `else`
+####`r` es un `Resultado.Error` en tiempo de ejecución, y el `when` cubre todas las subclases.
+}
+
+::sealed-tostring::[markdown]¿Qué imprime este código?
+```kotlin
+sealed class Resultado \{
+    data class Exito(val mensaje\: String) \: Resultado()
+    data class Error(val mensaje\: String) \: Resultado()
+\}
+fun main() \{
+    val r\: Resultado \= Resultado.Exito("ok")
+    println(r)
+\}
+```{
+=`Exito(mensaje\=ok)`
+~`Resultado`
+~`ok`
+~`Resultado$Exito@1a2b3c`
+####Las subclases son data classes, que generan un `toString()` legible.
+}
+
+::sealed-when-expresion::[markdown]¿Qué ventaja tiene usar `when` sobre una clase sellada como expresión?{
+=No hace falta rama `else`, porque el compilador conoce todas las subclases
+~Es obligatorio escribir siempre `else`
+~Permite usar subclases de otros módulos
+~Evita tener que usar `is`
+}
+
+::sealed-nueva-subclase::[markdown]Si añadimos una nueva subclase a una clase sellada, ¿qué ocurre con los `when` exhaustivos que no la contemplan?{
+=El compilador avisa con un error en todos ellos
+~Siguen funcionando y se ignora la nueva subclase
+~Se ejecuta la primera rama
+~Lanzan una excepción en ejecución sin avisar antes
+####Es una de las grandes ventajas\: no se olvida ningún caso.
+}
+
+::sealed-when-falta::[markdown]¿Qué ocurre con este código?
+```kotlin
+sealed class Resultado \{
+    data class Exito(val mensaje\: String) \: Resultado()
+    data class Error(val mensaje\: String) \: Resultado()
+\}
+fun texto(r\: Resultado)\: String \= when (r) \{
+    is Resultado.Exito -> "Bien"
+\}
+```{
+=Error de compilación\: el `when` no es exhaustivo
+~Compila y devuelve `null` para `Error`
+~Compila y lanza excepción para `Error`
+~Compila sin problemas
+####Como expresión, debe cubrir todas las subclases o incluir `else`.
+}
+
+::sealed-smartcast::[markdown]Dentro de la rama `is Resultado.Exito ->` de un `when (resultado)`, ¿por qué se puede escribir `resultado.mensaje` sin conversión?{
+=Por el *smart cast*
+~Porque `Resultado` tiene la propiedad `mensaje`
+~Porque `when` convierte con `as` en cada rama
+~Porque `mensaje` es una propiedad estática
+}
+
+::sealed-vs-enum::[markdown]¿Qué ventaja tienen las clases selladas respecto a los `enum`?{
+=Cada subclase puede tener propiedades distintas y puede haber varias instancias de cada una
+~Se pueden recorrer con `entries`
+~Son más rápidas siempre
+~No necesitan `when`
+####Las constantes de un enum son instancias únicas con la misma estructura.
+}
+
+::sealed-control::[markdown]¿Qué garantiza una clase sellada sobre su jerarquía?{
+=Nadie fuera del módulo puede añadir nuevas subclases
+~Que ninguna subclase puede tener propiedades
+~Que cualquier módulo puede ampliar la jerarquía
+~Que solo puede tener dos subclases
+}
+
+::sealed-uistate::[markdown]En el ejemplo de `UiState`, ¿qué representan los subtipos `Cargando`, `Exito` y `Error`?{
+=Los posibles estados de una pantalla que carga datos
+~Los permisos de la aplicación
+~Los nombres de las pantallas
+~Los dispatchers de corrutinas
+}
+
+::sealed-data-object::[markdown]¿Qué ventaja da `data object Cargando \: UiState` frente a un `object Cargando \: UiState`?{
+=Un `toString()` legible (`Cargando`)
+~Permite tener varias instancias
+~Permite que tenga propiedades en el constructor
+~Elimina la necesidad del `when`
+####Sin `data`, `toString()` mostraría algo como `UiState$Cargando@1a2b3c`.
+}
+
+::sealed-data-object-salida::[markdown]¿Qué imprime este código?
+```kotlin
+sealed interface UiState \{
+    data object Cargando \: UiState
+    data class Exito(val usuarios\: List<String>) \: UiState
+\}
+fun main() \{
+    val e\: UiState \= UiState.Cargando
+    println(e)
+\}
+```{
+=`Cargando`
+~`UiState`
+~`UiState$Cargando@1a2b3c`
+~`Exito([])`
+####`data object` genera un `toString()` con el nombre.
+}
+
+::sealed-when-objeto::[markdown]¿Por qué en el `when` del ejemplo se escribe `UiState.Cargando ->` sin `is`, pero `is UiState.Exito ->` con `is`?{
+=Porque `Cargando` es un objeto (singleton) y `Exito` es una clase con instancias distintas
+~Porque `is` solo vale para `Error`
+~Porque `Exito` no es una subclase de `UiState`
+~Es un error del apunte\: ambas deben llevar `is`
+####Con un `object` basta comparar con él; con una clase hay que comprobar el tipo.
+}
+
+::sealed-ventajas::[markdown]¿Cuáles son ventajas de las clases selladas según los apuntes?{
+~%25%Seguridad en los `when`
+~%25%Concisión
+~%25%Control de la jerarquía
+~%25%Flexibilidad\: cada subclase puede tener propiedades distintas
+~%-100%Se pueden ampliar desde cualquier módulo
+~%-100%Permiten instanciar la clase base directamente
+}
+
+::sealed-puede::[markdown]¿Qué pueden ser las subclases de una clase sellada?{
+~%50%`data class`
+~%50%`data object`
+~%-100%Subclases declaradas en otro módulo
+~%-100%Cualquier clase del proyecto
+####Las subclases directas deben estar en el mismo paquete y módulo.
+}
+
+::sealed-android::[markdown]¿Qué usos se citan en Android para clases o interfaces selladas?{
+~%50%Representar estados de una pantalla (`UiState`)
+~%50%Representar resultados como éxito/error
+~%-100%Declarar el `AndroidManifest.xml`
+~%-100%Lanzar corrutinas
+}
+
+::sealed-iguales::[markdown]Para una `sealed interface UiState`, ¿qué afirmaciones son correctas?{
+~%50%También puede usarse una interfaz sellada, no solo una clase
+~%50%Sus subtipos pueden ser `data class` y `data object`
+~%-100%No admite `when` exhaustivo
+~%-100%Solo puede tener un subtipo
+}
+
+::sealed-kw2::[markdown]Escribe el modificador que se pone antes de `class` para declarar una clase sellada.{
+=sealed
+}
+
+::sealed-smart::[markdown]¿Cómo se llama la característica por la que, dentro de una rama `is`, el compilador trata la variable como el subtipo comprobado? (dos palabras, en inglés){
+=smart cast
+=smartcast
+}
+
+::sealed-cargando::[markdown]Para los estados sin datos, como `Cargando`, se usa `data ___`. Escribe la palabra que falta.{
+=object
+}
+
+::sealed-else::[markdown]Con una clase sellada, en un `when` usado como expresión, ¿qué rama deja de ser necesaria? (una palabra){
+=else
+}
+
+::sealed-vf-enum::[markdown]Una clase sellada permite varias instancias de una misma subclase, algo que un `enum` no permite.{T
+####Cada constante de un enum es una única instancia.}
+
+::sealed-vf-modulo::[markdown]Cualquier módulo externo puede añadir subclases directas a una clase sellada.{F
+####Solo el mismo paquete y módulo.}
+
+::sealed-vf-instanciar::[markdown]Se puede crear una instancia directa de una clase sellada con `Resultado()`.{F
+####No se puede; se instancian sus subclases.}
+
+::sealed-hijos-salida::[markdown]¿Qué imprime este código?
+```kotlin
+sealed class Resultado \{
+    data class Exito(val mensaje\: String) \: Resultado()
+    data class Error(val mensaje\: String) \: Resultado()
+\}
+fun main() \{
+    val lista \= listOf(Resultado.Exito("a"), Resultado.Error("b"), Resultado.Exito("c"))
+    println(lista.count \{ it is Resultado.Exito \})
+\}
+```{
+=`2`
+~`1`
+~`3`
+~`0`
+####Hay dos elementos de tipo `Exito` en la lista.
+}

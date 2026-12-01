@@ -1,0 +1,219 @@
+// Banco de preguntas: Trabajando con JSON (docs/Android/8-trabajando-con-json.mdx)
+// Formato GIFT (compatible con Moodle). Ver banco-preguntas/README.md
+
+::json-lib::[markdown]¿Qué librería se recomienda en el curso para convertir JSON a objetos Kotlin y viceversa?{
+=`kotlinx.serialization`
+~Volley
+~Room
+~Ktor Server
+}
+
+::json-plugin::[markdown]¿Qué hace el plugin de serialización de Kotlin?{
+=Genera en tiempo de compilación el código para convertir nuestras clases
+~Descarga el JSON desde el servidor
+~Aplica reflexión en tiempo de ejecución
+~Sustituye a Retrofit
+}
+
+::json-version::[markdown]¿Qué versión debe tener el plugin de serialización?{
+=La misma que la versión de Kotlin del proyecto
+~La misma que Retrofit
+~Siempre `1.8.10`
+~La más antigua disponible
+####Por eso se reutiliza la entrada `kotlin` del catálogo de versiones.
+}
+
+::json-conv::[markdown]¿Qué dependencia añade el convertidor oficial de Retrofit para kotlinx.serialization?{
+=`com.squareup.retrofit2\:converter-kotlinx-serialization`
+~`com.squareup.retrofit2\:converter-gson`
+~`com.squareup.retrofit2\:converter-scalars`
+~`org.jetbrains.kotlinx\:kotlinx-coroutines-core`
+}
+
+::json-apply-false::[markdown]En el `build.gradle.kts` del proyecto, ¿cómo se declara el plugin de serialización?
+```kotlin
+plugins \{
+    alias(libs.plugins.kotlin.serialization) apply false
+\}
+```{
+=Se declara sin aplicarlo; se aplica en el `build.gradle.kts` del módulo `app`
+~Se aplica a todos los módulos automáticamente
+~Se desactiva por completo
+~Solo sirve para Gson
+}
+
+::json-serializable::[markdown]¿Para qué sirve `@Serializable` en una clase?{
+=Para que `kotlinx.serialization` pueda serializarla y deserializarla
+~Para guardarla en Room
+~Para hacerla inmutable
+~Para convertirla en `data class`
+}
+
+::json-serialname::[markdown]¿Cómo se mapea la propiedad JSON `full_name` a `name`?
+```kotlin
+@Serializable
+data class Person(
+    val name\: String,
+    val age\: Int
+)
+```{
+=Añadiendo `@SerialName("full_name")` delante de `val name`
+~Renombrando la clase a `full_name`
+~Añadiendo `@SerializedName("full_name")` con kotlinx.serialization
+~No es posible, deben coincidir siempre
+####`@SerializedName` es la anotación equivalente de Gson.
+}
+
+::json-codigo-nested::[markdown]Dado este JSON `\{"name"\:"John","address"\:\{"street"\:"Main","city"\:"Springfield"\}\}`, ¿qué falla en la clase?
+```kotlin
+@Serializable
+data class Person(
+    val name\: String,
+    val address\: Address
+) \{
+    data class Address(
+        val street\: String,
+        val city\: String
+    )
+\}
+```{
+=Falta `@Serializable` en la clase anidada `Address`
+~Una clase no puede anidarse en otra
+~`address` debe ser `String`
+~Falta el parámetro `age`
+}
+
+::json-array-string::[markdown]¿Cómo se representa el array JSON `"skills"\: ["Java", "Kotlin"]` en la data class?{
+=Como `val skills\: List<String>`
+~Como `val skills\: Skill`
+~Como `val skills\: String`
+~Como una clase `Skills` con un campo por elemento
+}
+
+::json-array-objetos::[markdown]Si el JSON tiene `"projects"\: [\{"name"\: "P1", "description"\: "D1"\}]`, ¿qué se necesita?{
+=Una clase `@Serializable` `Project` para los elementos y `List<Project>` en la clase principal
+~Una `List<String>` con el JSON de cada proyecto
+~Nada, se convierte solo
+~Un `Map` fijo de dos claves
+}
+
+::json-response::[markdown]Para el JSON `\{"status"\:"success","data"\:[...]\}` cuando solo nos interesa `data`, ¿qué clase de respuesta basta?{
+=Una clase `@Serializable` con `val data\: List<Person>`, si se configura `ignoreUnknownKeys`
+~Una clase sin anotaciones
+~Una clase con `val status\: List<Person>`
+~No se puede deserializar
+####Por defecto, un campo desconocido en el JSON (`status`) lanza excepción salvo con `ignoreUnknownKeys \= true`.
+}
+
+::json-decode::[markdown]¿Qué devuelve esta línea?
+```kotlin
+val json \= """\{"name"\:"John","age"\:30,"isDeveloper"\:true\}"""
+val person \= Json.decodeFromString<Person>(json)
+```{
+=Un objeto `Person` con name "John", age 30 e isDeveloper true
+~Un `String` con el JSON formateado
+~Un `Map<String, Any>`
+~Un `Flow<Person>`
+}
+
+::json-encode::[markdown]¿Qué función convierte un objeto Kotlin en un JSON de tipo `String`?{
+=`Json.encodeToString(objeto)`
+~`Json.decodeFromString(objeto)`
+~`Json.parse(objeto)`
+~`Json.toObject(objeto)`
+}
+
+::json-opcional::[markdown]Una propiedad puede no venir en el JSON. ¿Cómo se declara para evitar excepciones?{
+=Como nulable y con valor por defecto, p. ej. `val email\: String? \= null`
+~`val email\: String`
+~`lateinit var email\: String`
+~`val email\: String \= ""` sin `@Serializable`
+}
+
+::json-unknown::[markdown]Una API devuelve más campos de los que declara la data class y `Json.decodeFromString` lanza excepción. ¿Cómo se soluciona?{
+=Configurando `Json \{ ignoreUnknownKeys \= true \}`
+~Quitando `@Serializable`
+~Usando `prettyPrint \= true`
+~Cambiando los `val` por `var`
+}
+
+::json-coerce::[markdown]¿Qué hace `coerceInputValues \= true`?{
+=Usa el valor por defecto si llega `null` en una propiedad no nulable
+~Convierte todos los números a `String`
+~Ignora las propiedades desconocidas
+~Genera JSON con indentación
+}
+
+::json-ventajas::[markdown]¿Qué ventajas tiene `kotlinx.serialization` frente a Gson?{
+~%33.33333%Respeta la nulabilidad de Kotlin
+~%33.33333%No usa reflexión\: genera el código en compilación
+~%33.33333%Funciona también en Kotlin Multiplatform
+~%-100%Es la única librería que permite `@SerialName`
+~%-100%Hace innecesario el permiso `INTERNET`
+}
+
+::json-gson-null::[markdown]¿Qué problema puede dar Gson con una propiedad `String` no nulable?{
+=Puede dejarla a `null` porque crea los objetos por reflexión sin llamar al constructor
+~Lanza siempre una excepción clara
+~Convierte `null` en cadena vacía
+~No permite propiedades `String`
+}
+
+::json-codigo-retrofit::[markdown]¿Qué hace `asConverterFactory` en este código?
+```kotlin
+private val json \= Json \{ ignoreUnknownKeys \= true \}
+val retrofit\: Retrofit \= Retrofit.Builder()
+    .baseUrl("https\://api.example.com/")
+    .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+    .build()
+```{
+=Crea el convertidor de Retrofit a partir de nuestra configuración de `Json`
+~Descarga el JSON en un hilo secundario
+~Cambia la URL base
+~Convierte la respuesta a `String` sin transformar
+}
+
+::json-iface-cambia::[markdown]Al pasar de Gson a kotlinx.serialization, ¿qué cambia en la interfaz `ApiService`?{
+=Nada; solo hay que anotar las clases con `@Serializable` y cambiar el convertidor al crear Retrofit
+~Hay que sustituir `suspend` por callbacks
+~Hay que cambiar `@GET` por `@Serial`
+~Hay que eliminar el tipo de retorno
+}
+
+::json-pasos::[markdown]¿Cuáles son pasos necesarios para usar kotlinx.serialization con Retrofit?{
+~%33.33333%Añadir el plugin de serialización con la versión de Kotlin
+~%33.33333%Añadir `kotlinx-serialization-json`
+~%33.33333%Añadir `converter-kotlinx-serialization`
+~%-100%Añadir `converter-scalars`
+~%-100%Declarar el permiso `CAMERA`
+}
+
+::json-opciones::[markdown]¿Cuáles son opciones válidas del objeto `Json \{ \}` mencionadas en el documento?{
+~%33.33333%`ignoreUnknownKeys`
+~%33.33333%`coerceInputValues`
+~%33.33333%`prettyPrint`
+~%-100%`autoRetry`
+~%-100%`useGson`
+}
+
+::json-gson-mant::[markdown]Gson sigue funcionando pero está en modo de mantenimiento.{T}
+
+::json-nombres::[markdown]Los nombres de las propiedades de la data class deben coincidir siempre con el JSON; no hay forma de cambiarlo.{F
+####Con `@SerialName` se indica el nombre en el JSON.}
+
+::json-arrays::[markdown]Un array JSON se representa en Kotlin como una lista.{T}
+
+::json-sh-decode::[markdown]Escribe el nombre de la función (sin paréntesis) de `Json` que convierte un `String` JSON en un objeto.{
+=decodeFromString
+=decodeFromString()
+}
+
+::json-sh-ignore::[markdown]Escribe la opción de `Json` que ignora las propiedades del JSON que no están en la clase.{
+=ignoreUnknownKeys
+=ignoreUnknownKeys \= true
+}
+
+::json-sh-serialname::[markdown]Escribe la anotación (con @) de kotlinx.serialization que indica el nombre de la propiedad en el JSON.{
+=@SerialName
+=SerialName
+}
